@@ -107,19 +107,44 @@ git push
 
 ### Przykładowe zapytania
 
-curl:
+Endpoint: `POST /api/json`, body to dokument JSON, a parametr `transforms` jest opcjonalny.
+
+Bez transformacji JSON wraca w formie zwartej (bez białych znaków):
 
 ```sh
-curl -X POST 'localhost:8080/api/json?transforms=minify' \
+curl -X POST 'localhost:8080/api/json' \
      -H 'Content-Type: application/json' \
      -d '{"a": 1, "b": [1, 2]}'
+# {"a":1,"b":[1,2]}
 ```
 
 HTTPie:
 
 ```sh
-http POST localhost:8080/api/json transforms==minify a:=1 b:='[1, 2]'
-http POST localhost:8080/api/json transforms==minify < data.json
+http POST localhost:8080/api/json a:=1 b:='[1, 2]'
+http POST localhost:8080/api/json < data.json
 ```
 
-Kilka transformacji podaje się po przecinku: `transforms==minify,sort`.
+Transformacje podaje się w parametrze `transforms`, kilka po przecinku, np. `?transforms=remove,pretty`.
+
+Dostępne transformacje:
+
+- `minify` – zwarty format (wkrótce)
+- `pretty` – format z wcięciami (wkrótce)
+
+`minify` i `pretty` nie mogą być użyte razem.
+
+#### Błędy
+
+Niepoprawne zapytanie zwraca `400 Bad Request` z opisem błędu:
+
+```sh
+curl -X POST 'localhost:8080/api/json?transforms=abc' \
+     -H 'Content-Type: application/json' \
+     -d '{"a": 1}'
+# {"error":"Unknown transforms: abc"}
+```
+
+- niepoprawny JSON → `{"error": "Invalid JSON: ..."}`
+- puste body → `{"error": "Request body is empty"}`
+- nieznana transformacja → `{"error": "Unknown transforms: ..."}`
