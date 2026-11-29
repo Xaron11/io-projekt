@@ -1,6 +1,7 @@
 package pl.put.poznan.jsontools.logic;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.lang.NonNull;
 
 import java.util.Objects;
 
@@ -15,7 +16,7 @@ public class JsonDocument {
      * @param node   root of the JSON tree
      * @param format output format
      */
-    public JsonDocument(JsonNode node, OutputFormat format) {
+    public JsonDocument(@NonNull JsonNode node, @NonNull OutputFormat format) {
         this.node = Objects.requireNonNull(node, "Node must not be null");
         this.format = Objects.requireNonNull(format, "Format must not be null");
     }
@@ -40,7 +41,7 @@ public class JsonDocument {
      * @param newNode new JSON tree
      * @return new document with the given tree and the same format
      */
-    public JsonDocument withNode(JsonNode newNode) {
+    public JsonDocument withNode(@NonNull JsonNode newNode) {
         return new JsonDocument(newNode, format);
     }
 
@@ -48,7 +49,7 @@ public class JsonDocument {
      * @param newFormat new output format
      * @return new document with the same tree and the given format
      */
-    public JsonDocument withFormat(OutputFormat newFormat) {
+    public JsonDocument withFormat(@NonNull OutputFormat newFormat) {
         return new JsonDocument(node, newFormat);
     }
 }
