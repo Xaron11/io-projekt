@@ -29,6 +29,8 @@
               pkgs.jq
               pkgs.jdt-language-server
               pkgs.pre-commit
+              pkgs.commitizen
+              pkgs.gh
             ];
 
             JAVA_HOME = jdk.home;
