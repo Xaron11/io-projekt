@@ -19,6 +19,8 @@ jobs:
           key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run pre-commit hooks
+        env:
+          SKIP: no-commit-to-branch,java-format-lint
         run: uvx pre-commit@4.7.0 run --all-files --show-diff-on-failure
 
   build:

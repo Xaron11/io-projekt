@@ -22,6 +22,12 @@ repos:
         stages: [pre-commit]
       - id: check-added-large-files
         stages: [pre-commit]
+      - id: no-commit-to-branch
+        name: branch name is <type>/<description>, not main
+        args:
+          - --pattern
+          - ^(?!(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)/[a-z0-9._-]+$)
+        stages: [pre-commit]
 
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
@@ -29,18 +35,25 @@ repos:
       - id: actionlint
         stages: [pre-commit]
 
-  - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.5.0
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
     hooks:
-      - id: conventional-pre-commit
-        stages: [commit-msg]
+      - id: commitizen
+      - id: commitizen-branch
 
   - repo: local
     hooks:
+      - id: java-format-lint
+        name: format and lint Java (spotless, checkstyle)
+        entry: mvn -B -ntp -q spotless:apply checkstyle:check
+        language: system
+        files: ^(src/.*\.java|checkstyle\.xml|pom\.xml)$
+        pass_filenames: false
+        stages: [pre-commit]
       - id: maven-verify
         name: mvn verify
         entry: mvn -B -ntp -q verify
         language: system
-        files: ^(pom\.xml|src/)
+        files: ^(pom\.xml|checkstyle\.xml|src/)
         pass_filenames: false
         stages: [pre-push]
