@@ -1,8 +1,11 @@
 package pl.put.poznan.jsontools.logic;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
-
-import java.util.*;
 
 /**
  * Builds a chain of decorators from request options, in the order of the registry.

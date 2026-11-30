@@ -6,12 +6,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.*;
-import pl.put.poznan.jsontools.logic.TransformOptions;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import pl.put.poznan.jsontools.logic.JsonDocument;
 import pl.put.poznan.jsontools.logic.JsonDocumentSerializer;
-import pl.put.poznan.jsontools.logic.TransformChainBuilder;
 import pl.put.poznan.jsontools.logic.OutputFormat;
+import pl.put.poznan.jsontools.logic.TransformChainBuilder;
+import pl.put.poznan.jsontools.logic.TransformOptions;
 import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
 
 /**
