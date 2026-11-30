@@ -1,7 +1,8 @@
-name: Build
+name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -23,7 +24,7 @@ jobs:
           SKIP: no-commit-to-branch,java-format-lint
         run: uvx pre-commit@4.7.0 run --all-files --show-diff-on-failure
 
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,5 +37,21 @@ jobs:
           cache: maven
           problem-matcher: true
 
-      - name: Build and test
+      - name: Build, lint and test
         run: mvn -B -ntp verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
+      - name: Upload coverage report
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: target/site/jacoco/
+          if-no-files-found: ignore
