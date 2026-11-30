@@ -1,11 +1,9 @@
 package pl.put.poznan.jsontools.logic;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.Set;
-
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+
+import org.junit.jupiter.api.Test;
 
 public class TransformOptionsTest {
     @Test
@@ -32,7 +30,7 @@ public class TransformOptionsTest {
 
     @Test
     void transformsCannotBeModified() {
-        TransformOptions options = TransformOptions.fromNames(new String[]{"minify"});
+        TransformOptions options = TransformOptions.fromNames(new String[] {"minify"});
 
         assertThatThrownBy(() -> options.getTransforms().add("pretty"))
                 .isInstanceOf(UnsupportedOperationException.class);

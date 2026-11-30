@@ -1,13 +1,12 @@
 package pl.put.poznan.jsontools.rest;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
 import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
-
-import java.util.Map;
 
 /**
  * Turns client errors into {@code 400} responses of the form {@code {"error": "..."}}.

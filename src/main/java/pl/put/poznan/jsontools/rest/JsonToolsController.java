@@ -26,7 +26,8 @@ import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
 public class JsonToolsController {
 
     private static final Logger logger = LoggerFactory.getLogger(JsonToolsController.class);
-    private static final ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final ObjectMapper mapper =
+            new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private static final TransformChainBuilder chainBuilder = TransformChainBuilder.withDefaultTransforms();
     private static final JsonDocumentSerializer serializer = new JsonDocumentSerializer();
 
@@ -40,8 +41,9 @@ public class JsonToolsController {
      * @throws JsonProcessingException if the body is not valid JSON
      */
     @PostMapping(consumes = "application/json", produces = "application/json")
-    public String transform(@RequestBody String json,
-                            @RequestParam(value = "transforms", defaultValue = "") String[] transforms) throws JsonProcessingException {
+    public String transform(
+            @RequestBody String json, @RequestParam(value = "transforms", defaultValue = "") String[] transforms)
+            throws JsonProcessingException {
 
         JsonNode rootJsonNode = mapper.readTree(json);
 
