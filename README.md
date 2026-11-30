@@ -66,6 +66,19 @@ Aplikacja startuje na porcie 8080 (inny port: `--server.port=18080`).
 mvn test
 ```
 
+Raport pokrycia: `target/site/jacoco/index.html` (w CI artifact `coverage-report`, a przy nieudanych testach także `test-reports` z logami testów).
+
+### Formatowanie i lint
+
+Kod formatuje [palantir-java-format](https://github.com/palantir/palantir-java-format) (Spotless), lintuje [Checkstyle](https://checkstyle.org/) (`checkstyle.xml`). Oba działają w `mvn verify`.
+
+```sh
+mvn spotless:apply
+mvn checkstyle:check
+```
+
+Ustawienia edytora są w `.editorconfig`.
+
 ### Dokumentacja (Javadoc)
 
 Dokumentacja generuje się automatycznie przy każdym budowaniu (`mvn package`, `mvn verify`):
@@ -83,27 +96,37 @@ Jednorazowo po sklonowaniu repo (`pre-commit` jest w środowisku Nix, bez Nixa: 
 pre-commit install
 ```
 
+Hooki sprawdzają:
+
+- przy commicie: formatowanie plików, format i lint Javy, workflowy, nazwę brancha i wiadomość commita ([Conventional Commits](https://www.conventionalcommits.org/)),
+- przy pushu: wiadomości wszystkich commitów i `mvn verify`.
+
+Nazwa brancha: `<typ>/<opis>`, np. `feat/4-filter-fields`. W PR sprawdza to też CI, razem z tytułem.
+
 ### Wydania (releases)
 
-Między wydaniami wersja w `pom.xml` ma sufiks `-SNAPSHOT` (np. `0.1.0-SNAPSHOT`). Tag musi odpowiadać wersji w `pom.xml`, więc najpierw ustawiamy wersję, potem tagujemy:
+Między wydaniami wersja w `pom.xml` ma sufiks `-SNAPSHOT` (np. `0.1.0-SNAPSHOT`). Wydanie robimy przez PR:
 
 ```sh
 git switch main && git pull
+git switch -c chore/release-0.1.0
 mvn versions:set -DnewVersion=0.1.0 -DgenerateBackupPoms=false
 git commit -am "chore: release 0.1.0"
-git tag -a v0.1.0 -m "Release 0.1.0"
-git push origin main v0.1.0
-```
-
-Workflow `Release` sprawdza, czy tag zgadza się z wersją w `pom.xml`, buduje projekt i tworzy GitHub Release z plikami `json-tools-0.1.0.jar` i `json-tools-0.1.0-javadoc.zip` (dokumentacja HTML).
-
-Po wydaniu przechodzimy na kolejną wersję rozwojową:
-
-```sh
 mvn versions:set -DnewVersion=0.2.0-SNAPSHOT -DgenerateBackupPoms=false
 git commit -am "chore: prepare 0.2.0-SNAPSHOT"
-git push
+git push -u origin chore/release-0.1.0
+gh pr create --fill
 ```
+
+Scalamy przez **rebase** (nie squash), a potem tagujemy commit z wydaniem:
+
+```sh
+git switch main && git pull
+git tag -a v0.1.0 -m "Release 0.1.0" "$(git log -1 --format=%H --grep='^chore: release 0.1.0$')"
+git push origin v0.1.0
+```
+
+Workflow `Release` tworzy GitHub Release z `.jar` i dokumentacją.
 
 ### Przykładowe zapytania
 
