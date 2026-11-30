@@ -1,16 +1,15 @@
 package pl.put.poznan.jsontools.logic;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import org.junit.jupiter.api.Test;
-import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.Test;
+import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 
 public class TransformChainBuilderTest {
 
@@ -59,12 +58,12 @@ public class TransformChainBuilderTest {
     @Test
     void minifyAndPrettyCannotBeUsedTogether() {
         TransformChainBuilder testCase = builderWith(TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY);
-        TransformOptions options = TransformOptions.fromNames(
-            new String[]{TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY});
+        TransformOptions options =
+                TransformOptions.fromNames(new String[] {TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY});
 
         assertThatThrownBy(() -> testCase.build(options))
-            .isInstanceOf(InvalidTransformOptionsException.class)
-            .hasMessage("Transforms minify and pretty cannot be used together");
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Transforms minify and pretty cannot be used together");
     }
 
     @Test
@@ -76,8 +75,8 @@ public class TransformChainBuilderTest {
         TransformOptions options = TransformOptions.fromNames(new String[] {"b"});
 
         assertThatThrownBy(() -> testCase.build(options))
-            .isInstanceOf(InvalidTransformOptionsException.class)
-            .hasMessage("Unknown transforms: b");
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Unknown transforms: b");
     }
 
     static class RecordingDecorator extends JsonTransformDecorator {

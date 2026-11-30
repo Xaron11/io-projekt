@@ -1,9 +1,8 @@
 package pl.put.poznan.jsontools.logic;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.lang.NonNull;
-
 import java.util.Objects;
+import org.springframework.lang.NonNull;
 
 /**
  * Immutable JSON tree with its output format, passed through the chain of transforms.

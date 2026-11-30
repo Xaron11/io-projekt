@@ -1,13 +1,12 @@
 package pl.put.poznan.jsontools.logic;
 
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.io.IOException;
-
-import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 public class JsonDocumentSerializerTest {
     private final JsonDocumentSerializer documentSerializer = new JsonDocumentSerializer();
