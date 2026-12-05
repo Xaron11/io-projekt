@@ -152,7 +152,7 @@ Transformacje podaje się w parametrze `transforms`, kilka po przecinku, np. `?t
 
 Dostępne transformacje:
 
-- `minify` – zwarty format (wkrótce)
+- `minify` – zwarty format
 - `pretty` – format z wcięciami (wkrótce)
 
 `minify` i `pretty` nie mogą być użyte razem.

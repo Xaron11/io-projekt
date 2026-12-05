@@ -60,6 +60,8 @@ public class TransformChainBuilder {
      * @return builder with the default registry
      */
     public static TransformChainBuilder withDefaultTransforms() {
-        return new TransformChainBuilder(new LinkedHashMap<>());
+        Map<String, TransformFactory> defaults = new LinkedHashMap<>();
+        defaults.put(MINIFY, (inner, options) -> new MinifyDecorator(inner));
+        return new TransformChainBuilder(defaults);
     }
 }
