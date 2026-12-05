@@ -33,16 +33,19 @@ public class JsonToolsController {
 
     /**
      * Transforms the JSON document from the request body,
-     * e.g. {@code POST /api/json?transforms=minify}.
+     * e.g. {@code POST /api/json?transforms=minify} or {@code POST /api/json?transforms=keep&keep=id,name}.
      *
      * @param json       JSON document
      * @param transforms comma-separated transform names (optional)
+     * @param keep       comma-separated names of the properties to keep, required by transform keep
      * @return transformed JSON
      * @throws JsonProcessingException if the body is not valid JSON
      */
     @PostMapping(consumes = "application/json", produces = "application/json")
     public String transform(
-            @RequestBody String json, @RequestParam(value = "transforms", defaultValue = "") String[] transforms)
+            @RequestBody String json,
+            @RequestParam(value = "transforms", defaultValue = "") String[] transforms,
+            @RequestParam(value = "keep", defaultValue = "") String[] keep)
             throws JsonProcessingException {
 
         JsonNode rootJsonNode = mapper.readTree(json);
@@ -54,7 +57,7 @@ public class JsonToolsController {
         logger.debug(rootJsonNode.toString());
 
         JsonDocument document = new JsonDocument(rootJsonNode, OutputFormat.COMPACT);
-        TransformOptions options = TransformOptions.fromNames(transforms);
+        TransformOptions options = TransformOptions.of(transforms, keep);
 
         return serializer.serialize(chainBuilder.build(options).apply(document));
     }

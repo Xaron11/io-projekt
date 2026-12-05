@@ -55,6 +55,50 @@ class JsonToolsControllerTest {
     }
 
     @Test
+    void keepsGivenProperties() throws Exception {
+        postJson("/api/json?transforms=keep&keep=id,name", "{\"id\":1,\"name\":\"x\",\"age\":3}")
+                .andExpect(status().isOk())
+                .andExpect(content().string("{\"id\":1,\"name\":\"x\"}"));
+    }
+
+    @Test
+    void keepsGivenPropertiesInNestedObjectsAndArrays() throws Exception {
+        postJson(
+                        "/api/json?transforms=keep&keep=users,name",
+                        "{\"users\":[{\"name\":\"a\",\"age\":1},{\"name\":\"b\"}],\"total\":2}")
+                .andExpect(status().isOk())
+                .andExpect(content().string("{\"users\":[{\"name\":\"a\"},{\"name\":\"b\"}]}"));
+    }
+
+    @Test
+    void acceptsRepeatedKeepParameter() throws Exception {
+        postJson("/api/json?transforms=keep&keep=id&keep=name", "{\"id\":1,\"name\":\"x\",\"age\":3}")
+                .andExpect(status().isOk())
+                .andExpect(content().string("{\"id\":1,\"name\":\"x\"}"));
+    }
+
+    @Test
+    void keepIsCaseSensitive() throws Exception {
+        postJson("/api/json?transforms=keep&keep=Name", "{\"Name\":1,\"name\":2}")
+                .andExpect(status().isOk())
+                .andExpect(content().string("{\"Name\":1}"));
+    }
+
+    @Test
+    void rejectsKeepWithoutProperties() throws Exception {
+        postJson("/api/json?transforms=keep", "{\"a\": 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Transform keep requires at least one property in keep"));
+    }
+
+    @Test
+    void rejectsKeepPropertiesWithoutKeepTransform() throws Exception {
+        postJson("/api/json?keep=a", "{\"a\": 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Parameter keep requires transform keep"));
+    }
+
+    @Test
     void rejectsUnknownTransform() throws Exception {
         postJson("/api/json?transforms=abc", "{\"a\": 1}")
                 .andExpect(status().isBadRequest())

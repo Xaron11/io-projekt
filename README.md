@@ -130,7 +130,7 @@ Workflow `Release` tworzy GitHub Release z `.jar` i dokumentacją.
 
 ### Przykładowe zapytania
 
-Endpoint: `POST /api/json`, body to dokument JSON, a parametr `transforms` jest opcjonalny.
+Endpoint: `POST /api/json`, body to dokument JSON, a parametry `transforms` i `keep` są opcjonalne.
 
 Bez transformacji JSON wraca w formie zwartej (bez białych znaków):
 
@@ -152,10 +152,26 @@ Transformacje podaje się w parametrze `transforms`, kilka po przecinku, np. `?t
 
 Dostępne transformacje:
 
+- `keep` – pozostawia tylko własności podane w parametrze `keep`
 - `minify` – zwarty format (wkrótce)
 - `pretty` – format z wcięciami (wkrótce)
 
 `minify` i `pretty` nie mogą być użyte razem.
+
+#### Pozostawienie wybranych własności (`keep`)
+
+Nazwy własności podaje się w parametrze `keep`, po przecinku (`keep=id,name`) albo w kilku parametrach (`keep=id&keep=name`). Filtr działa na każdym poziomie zagnieżdżenia, także w obiektach wewnątrz tablic:
+
+```sh
+curl -X POST 'localhost:8080/api/json?transforms=keep&keep=users,name' \
+     -H 'Content-Type: application/json' \
+     -d '{"users": [{"name": "a", "age": 1}, {"name": "b"}], "total": 2}'
+# {"users":[{"name":"a"},{"name":"b"}]}
+```
+
+- Wielkość liter ma znaczenie: `keep=Name` nie zostawi własności `name`.
+- Obiekt nadrzędny też musi być na liście, żeby filtr zszedł do jego środka. Samo `keep=name` dla `{"user": {"name": "a"}}` zwróci `{}`, a `keep=user,name` zwróci `{"user":{"name":"a"}}`.
+- Kształt danych się nie zmienia: obiekt bez pasujących własności zostaje jako `{}`.
 
 #### Błędy
 
@@ -171,3 +187,5 @@ curl -X POST 'localhost:8080/api/json?transforms=abc' \
 - niepoprawny JSON → `{"error": "Invalid JSON: ..."}`
 - puste body → `{"error": "Request body is empty"}`
 - nieznana transformacja → `{"error": "Unknown transforms: ..."}`
+- `transforms=keep` bez parametru `keep` → `{"error": "Transform keep requires at least one property in keep"}`
+- parametr `keep` bez `transforms=keep` → `{"error": "Parameter keep requires transform keep"}`
