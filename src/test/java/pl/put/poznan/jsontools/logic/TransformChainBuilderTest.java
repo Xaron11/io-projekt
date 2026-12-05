@@ -79,6 +79,17 @@ public class TransformChainBuilderTest {
                 .hasMessage("Unknown transforms: b");
     }
 
+    @Test
+    void defaultTransformsSupportsMinifyAndSetsCompactFormat() {
+        TransformChainBuilder builder = TransformChainBuilder.withDefaultTransforms();
+        TransformOptions options = TransformOptions.fromNames(new String[] {TransformChainBuilder.MINIFY});
+        JsonDocument prettyDocument = new JsonDocument(JsonNodeFactory.instance.objectNode(), OutputFormat.PRETTY);
+
+        JsonDocument result = builder.build(options).apply(prettyDocument);
+
+        assertThat(result.getFormat()).isEqualTo(OutputFormat.COMPACT);
+    }
+
     static class RecordingDecorator extends JsonTransformDecorator {
         private final String name;
         private final List<String> log;
