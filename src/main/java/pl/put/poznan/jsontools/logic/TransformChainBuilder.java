@@ -11,6 +11,8 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
  * Builds a chain of decorators from request options, in the order of the registry.
  */
 public class TransformChainBuilder {
+    /** Name of the transform keeping selected properties. */
+    public static final String KEEP = "keep";
     /** Name of the minify transform. */
     public static final String MINIFY = "minify";
     /** Name of the pretty transform. */
@@ -28,7 +30,8 @@ public class TransformChainBuilder {
     /**
      * @param options request options
      * @return chain of enabled transforms
-     * @throws InvalidTransformOptionsException if a transform is unknown or minify and pretty are both enabled
+     * @throws InvalidTransformOptionsException if a transform is unknown, minify and pretty are both enabled,
+     *     or keep is enabled without properties (or properties are given without keep)
      */
     public JsonTransform build(TransformOptions options) {
         final Set<String> unknownOptions = new TreeSet<>();
@@ -45,6 +48,13 @@ public class TransformChainBuilder {
         if (options.isEnabled(MINIFY) && options.isEnabled(PRETTY)) {
             throw new InvalidTransformOptionsException("Transforms minify and pretty cannot be used together");
         }
+        final boolean hasKeepProperties = !options.getKeepProperties().isEmpty();
+        if (options.isEnabled(KEEP) && !hasKeepProperties) {
+            throw new InvalidTransformOptionsException("Transform keep requires at least one property in keep");
+        }
+        if (!options.isEnabled(KEEP) && hasKeepProperties) {
+            throw new InvalidTransformOptionsException("Parameter keep requires transform keep");
+        }
 
         for (Map.Entry<String, TransformFactory> entry : registry.entrySet()) {
             if (options.isEnabled(entry.getKey())) {
@@ -60,6 +70,8 @@ public class TransformChainBuilder {
      * @return builder with the default registry
      */
     public static TransformChainBuilder withDefaultTransforms() {
-        return new TransformChainBuilder(new LinkedHashMap<>());
+        final Map<String, TransformFactory> registry = new LinkedHashMap<>();
+        registry.put(KEEP, (inner, options) -> new KeepPropertiesDecorator(inner, options.getKeepProperties()));
+        return new TransformChainBuilder(registry);
     }
 }

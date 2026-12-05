@@ -67,6 +67,39 @@ public class TransformChainBuilderTest {
     }
 
     @Test
+    void keepRequiresProperties() {
+        TransformChainBuilder testCase = builderWith(TransformChainBuilder.KEEP);
+        TransformOptions options = TransformOptions.of(new String[] {"keep"}, new String[] {" "});
+
+        assertThatThrownBy(() -> testCase.build(options))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Transform keep requires at least one property in keep");
+    }
+
+    @Test
+    void keepPropertiesRequireKeepTransform() {
+        TransformChainBuilder testCase = builderWith(TransformChainBuilder.KEEP);
+        TransformOptions options = TransformOptions.of(new String[] {}, new String[] {"id"});
+
+        assertThatThrownBy(() -> testCase.build(options))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Parameter keep requires transform keep");
+    }
+
+    @Test
+    void defaultTransformsKeepGivenProperties() {
+        JsonDocument input = new JsonDocument(
+                JsonNodeFactory.instance.objectNode().put("id", 1).put("name", "x"), OutputFormat.COMPACT);
+        TransformOptions options = TransformOptions.of(new String[] {"keep"}, new String[] {"id"});
+
+        JsonDocument result =
+                TransformChainBuilder.withDefaultTransforms().build(options).apply(input);
+
+        assertThat(result.getNode())
+                .isEqualTo(JsonNodeFactory.instance.objectNode().put("id", 1));
+    }
+
+    @Test
     void registryIsCopied() {
         Map<String, TransformFactory> registry = new LinkedHashMap<>();
         registry.put("a", (inner, options) -> new RecordingDecorator(inner, "a", log));

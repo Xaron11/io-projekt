@@ -29,6 +29,38 @@ public class TransformOptionsTest {
     }
 
     @Test
+    void fromNamesGivesNoKeepProperties() {
+        TransformOptions options = TransformOptions.fromNames(new String[] {"keep"});
+
+        assertThat(options.getKeepProperties()).isEmpty();
+    }
+
+    @Test
+    void trimsKeepPropertiesAndDropsBlanksAndDuplicates() {
+        String[] keep = {" id", "", " ", "name ", "id"};
+
+        TransformOptions options = TransformOptions.of(new String[] {"keep"}, keep);
+
+        assertThat(options.getKeepProperties()).containsExactlyInAnyOrder("id", "name");
+    }
+
+    @Test
+    void keepsCaseOfKeepProperties() {
+        TransformOptions options = TransformOptions.of(new String[] {" KEEP"}, new String[] {"Name", "name"});
+
+        assertThat(options.isEnabled("keep")).isTrue();
+        assertThat(options.getKeepProperties()).containsExactlyInAnyOrder("Name", "name");
+    }
+
+    @Test
+    void keepPropertiesCannotBeModified() {
+        TransformOptions options = TransformOptions.of(new String[] {"keep"}, new String[] {"id"});
+
+        assertThatThrownBy(() -> options.getKeepProperties().add("name"))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
     void transformsCannotBeModified() {
         TransformOptions options = TransformOptions.fromNames(new String[] {"minify"});
 
