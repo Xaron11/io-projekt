@@ -130,7 +130,7 @@ Workflow `Release` tworzy GitHub Release z `.jar` i dokumentacją.
 
 ### Przykładowe zapytania
 
-Endpoint: `POST /api/json`, body to dokument JSON, a parametr `transforms` jest opcjonalny.
+Endpoint: `POST /api/json`, body to dokument JSON. Każda transformacja ma własny, opcjonalny parametr zapytania; nieznane parametry są ignorowane.
 
 Bez transformacji JSON wraca w formie zwartej (bez białych znaków):
 
@@ -148,26 +148,41 @@ http POST localhost:8080/api/json a:=1 b:='[1, 2]'
 http POST localhost:8080/api/json < data.json
 ```
 
-Transformacje podaje się w parametrze `transforms`, kilka po przecinku, np. `?transforms=remove,pretty`.
-
 Dostępne transformacje:
 
-- `minify` – zwarty format (wkrótce)
-- `pretty` – format z wcięciami (wkrótce)
+- `keep=...` – pozostawia tylko podane własności
+- minify – zwarty format (wkrótce)
+- pretty – format z wcięciami (wkrótce)
 
-`minify` i `pretty` nie mogą być użyte razem.
+Minify i pretty nie mogą być użyte razem.
+
+#### Pozostawienie wybranych własności (`keep`)
+
+Nazwy własności podaje się po przecinku (`keep=id,name`) albo w kilku parametrach (`keep=id&keep=name`). Sam parametr włącza filtr. Filtr działa na każdym poziomie zagnieżdżenia, także w obiektach wewnątrz tablic:
+
+```sh
+curl -X POST 'localhost:8080/api/json?keep=users,name' \
+     -H 'Content-Type: application/json' \
+     -d '{"users": [{"name": "a", "age": 1}, {"name": "b"}], "total": 2}'
+# {"users":[{"name":"a"},{"name":"b"}]}
+```
+
+- Wielkość liter ma znaczenie: `keep=Name` nie zostawi własności `name`.
+- Obiekt nadrzędny też musi być na liście, żeby filtr zszedł do jego środka. Samo `keep=name` dla `{"user": {"name": "a"}}` zwróci `{}`, a `keep=user,name` zwróci `{"user":{"name":"a"}}`.
+- Filtr działa też wewnątrz zostawionych obiektów: `keep=user` dla `{"user": {"name": "a"}}` zwróci `{"user":{}}`.
+- Kształt danych się nie zmienia: obiekt bez pasujących własności zostaje jako `{}`.
 
 #### Błędy
 
 Niepoprawne zapytanie zwraca `400 Bad Request` z opisem błędu:
 
 ```sh
-curl -X POST 'localhost:8080/api/json?transforms=abc' \
+curl -X POST 'localhost:8080/api/json?keep=' \
      -H 'Content-Type: application/json' \
      -d '{"a": 1}'
-# {"error":"Unknown transforms: abc"}
+# {"error":"Parameter keep requires at least one property"}
 ```
 
 - niepoprawny JSON → `{"error": "Invalid JSON: ..."}`
 - puste body → `{"error": "Request body is empty"}`
-- nieznana transformacja → `{"error": "Unknown transforms: ..."}`
+- `keep` bez nazw własności (`keep=`, `keep=,`) → `{"error": "Parameter keep requires at least one property"}`
