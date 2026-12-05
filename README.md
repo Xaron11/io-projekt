@@ -152,7 +152,7 @@ Dostępne transformacje:
 
 - `keep=...` – pozostawia tylko podane własności
 - `remove=...` – usuwa podane własności
-- minify – zwarty format (wkrótce)
+- minify – zwarty format
 - pretty – format z wcięciami (wkrótce)
 
 Minify i pretty nie mogą być użyte razem. Tak samo `keep` i `remove`.
