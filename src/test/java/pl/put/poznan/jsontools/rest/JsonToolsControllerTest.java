@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static pl.put.poznan.jsontools.JsonFixtures.jsonString;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,27 +23,28 @@ class JsonToolsControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    private ResultActions postJson(String url, String body) throws Exception {
-        return mockMvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body));
+    /** Sends a request whose body is JSON written with single quotes. */
+    private ResultActions postJson(String url, String singleQuotedBody) throws Exception {
+        return mockMvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(jsonString(singleQuotedBody)));
     }
 
     @Test
     void returnsCompactJsonWithoutOptions() throws Exception {
-        postJson("/api/json", "{ \"a\" : 1, \"b\" : [1, 2] }")
+        postJson("/api/json", "{ 'a' : 1, 'b' : [1, 2] }")
                 .andExpect(status().isOk())
-                .andExpect(content().string("{\"a\":1,\"b\":[1,2]}"));
+                .andExpect(content().string(jsonString("{'a':1,'b':[1,2]}")));
     }
 
     @Test
     void rejectsInvalidJson() throws Exception {
-        postJson("/api/json", "{\"a\": ")
+        postJson("/api/json", "{'a': ")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error", startsWith("Invalid JSON")));
     }
 
     @Test
     void rejectsContentAfterJsonDocument() throws Exception {
-        postJson("/api/json", "{\"a\": 1}}")
+        postJson("/api/json", "{'a': 1}}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error", startsWith("Invalid JSON")));
     }
@@ -55,9 +57,51 @@ class JsonToolsControllerTest {
     }
 
     @Test
-    void rejectsUnknownTransform() throws Exception {
-        postJson("/api/json?transforms=abc", "{\"a\": 1}")
+    void ignoresUnknownParameters() throws Exception {
+        postJson("/api/json?transforms=abc", "{'a': 1}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'a':1}")));
+    }
+
+    @Test
+    void keepsGivenProperties() throws Exception {
+        postJson("/api/json?keep=id,name", "{'id':1,'name':'x','age':3}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'id':1,'name':'x'}")));
+    }
+
+    @Test
+    void keepsGivenPropertiesInNestedObjectsAndArrays() throws Exception {
+        postJson("/api/json?keep=users,name", "{'users':[{'name':'a','age':1},{'name':'b'}],'total':2}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'users':[{'name':'a'},{'name':'b'}]}")));
+    }
+
+    @Test
+    void acceptsRepeatedKeepParameter() throws Exception {
+        postJson("/api/json?keep=id&keep=name", "{'id':1,'name':'x','age':3}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'id':1,'name':'x'}")));
+    }
+
+    @Test
+    void keepIsCaseSensitive() throws Exception {
+        postJson("/api/json?keep=Name", "{'Name':1,'name':2}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'Name':1}")));
+    }
+
+    @Test
+    void rejectsEmptyKeep() throws Exception {
+        postJson("/api/json?keep=", "{'a': 1}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Unknown transforms: abc"));
+                .andExpect(jsonPath("$.error").value("Parameter keep requires at least one property"));
+    }
+
+    @Test
+    void rejectsKeepWithOnlySeparators() throws Exception {
+        postJson("/api/json?keep=,", "{'a': 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Parameter keep requires at least one property"));
     }
 }

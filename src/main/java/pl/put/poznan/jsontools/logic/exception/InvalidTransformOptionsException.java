@@ -1,7 +1,7 @@
 package pl.put.poznan.jsontools.logic.exception;
 
 /**
- * Thrown when the requested transforms are unknown or cannot be used together.
+ * Thrown when the requested transform options are invalid or cannot be used together.
  */
 public class InvalidTransformOptionsException extends RuntimeException {
     /**

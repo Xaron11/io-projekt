@@ -2,8 +2,8 @@ package pl.put.poznan.jsontools.logic;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pl.put.poznan.jsontools.JsonFixtures.json;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,7 +14,7 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 public class TransformChainBuilderTest {
 
     private final List<String> log = new ArrayList<>();
-    private final JsonDocument document = new JsonDocument(JsonNodeFactory.instance.objectNode(), OutputFormat.COMPACT);
+    private final JsonDocument document = new JsonDocument(json("{}"), OutputFormat.COMPACT);
 
     private TransformChainBuilder builderWith(String... names) {
         final LinkedHashMap<String, TransformFactory> registry = new LinkedHashMap<>();
@@ -27,7 +27,7 @@ public class TransformChainBuilderTest {
     @Test
     void noOptionsReturnsDocumentUnchanged() {
         TransformChainBuilder testCase = builderWith("a", "b", "c");
-        TransformOptions options = TransformOptions.fromNames(new String[] {});
+        TransformOptions options = TransformOptions.none();
 
         JsonDocument result = testCase.build(options).apply(document);
 
@@ -38,7 +38,7 @@ public class TransformChainBuilderTest {
     @Test
     void appliesTransformsInRegistryOrder() {
         TransformChainBuilder testCase = builderWith("a", "b", "c");
-        TransformOptions options = TransformOptions.fromNames(new String[] {"c", "a"});
+        TransformOptions options = TransformOptions.none().withTransform("c").withTransform("a");
 
         testCase.build(options).apply(document);
 
@@ -46,24 +46,36 @@ public class TransformChainBuilderTest {
     }
 
     @Test
-    void unknownOptionsAreReportedInAlphabeticalOrder() {
+    void unregisteredTransformsAreReportedInAlphabeticalOrder() {
         TransformChainBuilder testCase = builderWith("a");
-        TransformOptions options = TransformOptions.fromNames(new String[] {"xyz", "abc"});
+        TransformOptions options = TransformOptions.none().withTransform("xyz").withTransform("abc");
 
         assertThatThrownBy(() -> testCase.build(options))
-                .isInstanceOf(InvalidTransformOptionsException.class)
-                .hasMessage("Unknown transforms: abc, xyz");
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Transforms not registered: abc, xyz");
     }
 
     @Test
     void minifyAndPrettyCannotBeUsedTogether() {
         TransformChainBuilder testCase = builderWith(TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY);
-        TransformOptions options =
-                TransformOptions.fromNames(new String[] {TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY});
+        TransformOptions options = TransformOptions.none()
+                .withTransform(TransformChainBuilder.MINIFY)
+                .withTransform(TransformChainBuilder.PRETTY);
 
         assertThatThrownBy(() -> testCase.build(options))
                 .isInstanceOf(InvalidTransformOptionsException.class)
                 .hasMessage("Transforms minify and pretty cannot be used together");
+    }
+
+    @Test
+    void defaultTransformsKeepGivenProperties() {
+        JsonDocument input = new JsonDocument(json("{'id':1,'name':'x'}"), OutputFormat.COMPACT);
+        TransformOptions options = TransformOptions.none().withKeep(new String[] {"id"});
+
+        JsonDocument result =
+                TransformChainBuilder.withDefaultTransforms().build(options).apply(input);
+
+        assertThat(result.getNode()).isEqualTo(json("{'id':1}"));
     }
 
     @Test
@@ -72,11 +84,11 @@ public class TransformChainBuilderTest {
         registry.put("a", (inner, options) -> new RecordingDecorator(inner, "a", log));
         TransformChainBuilder testCase = new TransformChainBuilder(registry);
         registry.put("b", (inner, options) -> new RecordingDecorator(inner, "b", log));
-        TransformOptions options = TransformOptions.fromNames(new String[] {"b"});
+        TransformOptions options = TransformOptions.none().withTransform("b");
 
         assertThatThrownBy(() -> testCase.build(options))
-                .isInstanceOf(InvalidTransformOptionsException.class)
-                .hasMessage("Unknown transforms: b");
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Transforms not registered: b");
     }
 
     static class RecordingDecorator extends JsonTransformDecorator {
