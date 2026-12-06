@@ -13,6 +13,8 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 public class TransformChainBuilder {
     /** Name of the transform keeping selected properties. */
     public static final String KEEP = "keep";
+    /** Name of the transform removing selected properties. */
+    public static final String REMOVE = "remove";
     /** Name of the minify transform. */
     public static final String MINIFY = "minify";
     /** Name of the pretty transform. */
@@ -30,7 +32,7 @@ public class TransformChainBuilder {
     /**
      * @param options request options
      * @return chain of enabled transforms
-     * @throws InvalidTransformOptionsException if minify and pretty are both enabled
+     * @throws InvalidTransformOptionsException if minify and pretty or keep and remove are both enabled
      * @throws IllegalStateException if an enabled transform is not registered (programming error)
      */
     public JsonTransform build(TransformOptions options) {
@@ -47,6 +49,9 @@ public class TransformChainBuilder {
         }
         if (options.isEnabled(MINIFY) && options.isEnabled(PRETTY)) {
             throw new InvalidTransformOptionsException("Transforms minify and pretty cannot be used together");
+        }
+        if (options.isEnabled(KEEP) && options.isEnabled(REMOVE)) {
+            throw new InvalidTransformOptionsException("Transforms keep and remove cannot be used together");
         }
 
         for (Map.Entry<String, TransformFactory> entry : registry.entrySet()) {
@@ -65,6 +70,7 @@ public class TransformChainBuilder {
     public static TransformChainBuilder withDefaultTransforms() {
         final Map<String, TransformFactory> registry = new LinkedHashMap<>();
         registry.put(KEEP, (inner, options) -> new KeepPropertiesDecorator(inner, options.getKeepProperties()));
+        registry.put(REMOVE, (inner, options) -> new RemovePropertiesDecorator(inner, options.getRemoveProperties()));
         return new TransformChainBuilder(registry);
     }
 }

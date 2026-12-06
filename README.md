@@ -151,10 +151,11 @@ http POST localhost:8080/api/json < data.json
 Dostępne transformacje:
 
 - `keep=...` – pozostawia tylko podane własności
+- `remove=...` – usuwa podane własności
 - minify – zwarty format (wkrótce)
 - pretty – format z wcięciami (wkrótce)
 
-Minify i pretty nie mogą być użyte razem.
+Minify i pretty nie mogą być użyte razem. Tak samo `keep` i `remove`.
 
 #### Pozostawienie wybranych własności (`keep`)
 
@@ -172,6 +173,21 @@ curl -X POST 'localhost:8080/api/json?keep=users,name' \
 - Filtr działa też wewnątrz zostawionych obiektów: `keep=user` dla `{"user": {"name": "a"}}` zwróci `{"user":{}}`.
 - Kształt danych się nie zmienia: obiekt bez pasujących własności zostaje jako `{}`.
 
+#### Usunięcie wybranych własności (`remove`)
+
+Nazwy własności podaje się tak samo jak w `keep`: po przecinku (`remove=id,age`) albo w kilku parametrach (`remove=id&remove=age`). Sam parametr włącza filtr. Własności są usuwane na każdym poziomie zagnieżdżenia, także z obiektów wewnątrz tablic; pozostałe zostają bez zmian:
+
+```sh
+curl -X POST 'localhost:8080/api/json?remove=age' \
+     -H 'Content-Type: application/json' \
+     -d '{"users": [{"name": "a", "age": 1}, {"name": "b"}], "age": 2}'
+# {"users":[{"name":"a"},{"name":"b"}]}
+```
+
+- Wielkość liter ma znaczenie: `remove=Name` nie usunie własności `name`.
+- Usunięta własność znika razem z całą zawartością: `remove=user` dla `{"user": {"name": "a"}, "id": 1}` zwróci `{"id":1}`.
+- Kształt danych się nie zmienia: obiekt, z którego usunięto wszystkie własności, zostaje jako `{}`.
+
 #### Błędy
 
 Niepoprawne zapytanie zwraca `400 Bad Request` z opisem błędu:
@@ -186,3 +202,5 @@ curl -X POST 'localhost:8080/api/json?keep=' \
 - niepoprawny JSON → `{"error": "Invalid JSON: ..."}`
 - puste body → `{"error": "Request body is empty"}`
 - `keep` bez nazw własności (`keep=`, `keep=,`) → `{"error": "Parameter keep requires at least one property"}`
+- `remove` bez nazw własności (`remove=`, `remove=,`) → `{"error": "Parameter remove requires at least one property"}`
+- `keep` razem z `remove` → `{"error": "Transforms keep and remove cannot be used together"}`

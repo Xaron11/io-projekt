@@ -104,4 +104,60 @@ class JsonToolsControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Parameter keep requires at least one property"));
     }
+
+    @Test
+    void removesGivenProperties() throws Exception {
+        postJson("/api/json?remove=id,age", "{'id':1,'name':'x','age':3}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'name':'x'}")));
+    }
+
+    @Test
+    void removesGivenPropertiesInNestedObjectsAndArrays() throws Exception {
+        postJson("/api/json?remove=age", "{'users':[{'name':'a','age':1},{'name':'b'}],'age':2}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'users':[{'name':'a'},{'name':'b'}]}")));
+    }
+
+    @Test
+    void acceptsRepeatedRemoveParameter() throws Exception {
+        postJson("/api/json?remove=id&remove=age", "{'id':1,'name':'x','age':3}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'name':'x'}")));
+    }
+
+    @Test
+    void removeIsCaseSensitive() throws Exception {
+        postJson("/api/json?remove=Name", "{'Name':1,'name':2}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'name':2}")));
+    }
+
+    @Test
+    void rejectsEmptyRemove() throws Exception {
+        postJson("/api/json?remove=", "{'a': 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Parameter remove requires at least one property"));
+    }
+
+    @Test
+    void rejectsRemoveWithOnlySeparators() throws Exception {
+        postJson("/api/json?remove=,", "{'a': 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Parameter remove requires at least one property"));
+    }
+
+    @Test
+    void rejectsKeepAndRemoveTogether() throws Exception {
+        postJson("/api/json?keep=a&remove=b", "{'a': 1, 'b': 2}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Transforms keep and remove cannot be used together"));
+    }
+
+    @Test
+    void rejectsInvalidJsonWithRemove() throws Exception {
+        postJson("/api/json?remove=a", "{'a': ")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", startsWith("Invalid JSON")));
+    }
 }
