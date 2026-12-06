@@ -33,16 +33,20 @@ public class JsonToolsController {
 
     /**
      * Transforms the JSON document from the request body,
-     * e.g. {@code POST /api/json?keep=id,name}. Each transform has its own parameter;
+     * e.g. {@code POST /api/json?keep=id,name} or {@code POST /api/json?remove=id}. Each transform has its own parameter;
      * without parameters the document is returned in compact form.
      *
-     * @param json JSON document
-     * @param keep comma-separated names of the properties to keep (optional, enables the keep transform)
+     * @param json   JSON document
+     * @param keep   comma-separated names of the properties to keep (optional, enables the keep transform)
+     * @param remove comma-separated names of the properties to remove (optional, enables the remove transform)
      * @return transformed JSON
      * @throws JsonProcessingException if the body is not valid JSON
      */
     @PostMapping(consumes = "application/json", produces = "application/json")
-    public String transform(@RequestBody String json, @RequestParam(value = "keep", required = false) String[] keep)
+    public String transform(
+            @RequestBody String json,
+            @RequestParam(value = "keep", required = false) String[] keep,
+            @RequestParam(value = "remove", required = false) String[] remove)
             throws JsonProcessingException {
 
         JsonNode rootJsonNode = mapper.readTree(json);
@@ -54,7 +58,7 @@ public class JsonToolsController {
         logger.debug(rootJsonNode.toString());
 
         JsonDocument document = new JsonDocument(rootJsonNode, OutputFormat.COMPACT);
-        TransformOptions options = TransformOptions.none().withKeep(keep);
+        TransformOptions options = TransformOptions.none().withKeep(keep).withRemove(remove);
 
         return serializer.serialize(chainBuilder.build(options).apply(document));
     }

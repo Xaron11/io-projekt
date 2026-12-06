@@ -13,6 +13,7 @@ public class TransformOptionsTest {
 
         assertThat(options.getTransforms()).isEmpty();
         assertThat(options.getKeepProperties()).isEmpty();
+        assertThat(options.getRemoveProperties()).isEmpty();
     }
 
     @Test
@@ -82,10 +83,67 @@ public class TransformOptionsTest {
     }
 
     @Test
+    void withRemoveNullLeavesRemoveDisabled() {
+        TransformOptions options = TransformOptions.none().withRemove(null);
+
+        assertThat(options.isEnabled(TransformChainBuilder.REMOVE)).isFalse();
+        assertThat(options.getRemoveProperties()).isEmpty();
+    }
+
+    @Test
+    void withRemoveEnablesRemove() {
+        TransformOptions options = TransformOptions.none().withRemove(new String[] {"id"});
+
+        assertThat(options.isEnabled(TransformChainBuilder.REMOVE)).isTrue();
+        assertThat(options.getRemoveProperties()).containsExactly("id");
+    }
+
+    @Test
+    void withRemoveKeepsOtherOptions() {
+        TransformOptions options = TransformOptions.none()
+                .withTransform("a")
+                .withKeep(new String[] {"id"})
+                .withRemove(new String[] {"name"});
+
+        assertThat(options.getTransforms())
+                .containsExactlyInAnyOrder("a", TransformChainBuilder.KEEP, TransformChainBuilder.REMOVE);
+        assertThat(options.getKeepProperties()).containsExactly("id");
+        assertThat(options.getRemoveProperties()).containsExactly("name");
+    }
+
+    @Test
+    void trimsRemovePropertiesAndDropsBlanksAndDuplicates() {
+        String[] remove = {" id", "", " ", "name ", "id"};
+
+        TransformOptions options = TransformOptions.none().withRemove(remove);
+
+        assertThat(options.getRemoveProperties()).containsExactlyInAnyOrder("id", "name");
+    }
+
+    @Test
+    void keepsCaseOfRemoveProperties() {
+        TransformOptions options = TransformOptions.none().withRemove(new String[] {"Name", "name"});
+
+        assertThat(options.getRemoveProperties()).containsExactlyInAnyOrder("Name", "name");
+    }
+
+    @Test
+    void rejectsRemoveWithoutProperties() {
+        assertThatThrownBy(() -> TransformOptions.none().withRemove(new String[] {"", " "}))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Parameter remove requires at least one property");
+        assertThatThrownBy(() -> TransformOptions.none().withRemove(new String[] {}))
+                .isInstanceOf(InvalidTransformOptionsException.class);
+    }
+
+    @Test
     void setsCannotBeModified() {
-        TransformOptions options = TransformOptions.none().withKeep(new String[] {"id"});
+        TransformOptions options =
+                TransformOptions.none().withKeep(new String[] {"id"}).withRemove(new String[] {"id"});
 
         assertThatThrownBy(() -> options.getKeepProperties().add("name"))
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> options.getRemoveProperties().add("name"))
                 .isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> options.getTransforms().add("a")).isInstanceOf(UnsupportedOperationException.class);
     }
