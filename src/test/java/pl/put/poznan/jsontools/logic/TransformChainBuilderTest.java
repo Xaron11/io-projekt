@@ -68,6 +68,28 @@ public class TransformChainBuilderTest {
     }
 
     @Test
+    void keepAndRemoveCannotBeUsedTogether() {
+        TransformChainBuilder testCase = builderWith(TransformChainBuilder.KEEP, TransformChainBuilder.REMOVE);
+        TransformOptions options =
+                TransformOptions.none().withKeep(new String[] {"id"}).withRemove(new String[] {"name"});
+
+        assertThatThrownBy(() -> testCase.build(options))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Transforms keep and remove cannot be used together");
+    }
+
+    @Test
+    void defaultTransformsRemoveGivenProperties() {
+        JsonDocument input = new JsonDocument(json("{'id':1,'name':'x'}"), OutputFormat.COMPACT);
+        TransformOptions options = TransformOptions.none().withRemove(new String[] {"id"});
+
+        JsonDocument result =
+                TransformChainBuilder.withDefaultTransforms().build(options).apply(input);
+
+        assertThat(result.getNode()).isEqualTo(json("{'name':'x'}"));
+    }
+
+    @Test
     void defaultTransformsKeepGivenProperties() {
         JsonDocument input = new JsonDocument(json("{'id':1,'name':'x'}"), OutputFormat.COMPACT);
         TransformOptions options = TransformOptions.none().withKeep(new String[] {"id"});
