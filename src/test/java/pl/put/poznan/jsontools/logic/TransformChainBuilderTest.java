@@ -124,6 +124,17 @@ public class TransformChainBuilderTest {
         assertThat(result.getFormat()).isEqualTo(OutputFormat.COMPACT);
     }
 
+    @Test
+    void defaultTransformsSupportsPrettyAndSetsPrettyFormat() {
+        TransformChainBuilder builder = TransformChainBuilder.withDefaultTransforms();
+        TransformOptions options = TransformOptions.none().withTransform(TransformChainBuilder.PRETTY);
+        JsonDocument compactDocument = new JsonDocument(json("{}"), OutputFormat.COMPACT);
+
+        JsonDocument result = builder.build(options).apply(compactDocument);
+
+        assertThat(result.getFormat()).isEqualTo(OutputFormat.PRETTY);
+    }
+
     static class RecordingDecorator extends JsonTransformDecorator {
         private final String name;
         private final List<String> log;
