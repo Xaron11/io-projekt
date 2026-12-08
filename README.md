@@ -152,10 +152,10 @@ Dostępne transformacje:
 
 - `keep=...` – pozostawia tylko podane własności
 - `remove=...` – usuwa podane własności
-- minify – zwarty format
-- pretty – format z wcięciami (wkrótce)
+- `format=minify` – zwarty format
+- `format=pretty` – format z wcięciami (wkrótce)
 
-Minify i pretty nie mogą być użyte razem. Tak samo `keep` i `remove`.
+`keep` i `remove` nie mogą być użyte razem. Minify i pretty wykluczają się same przez to, że `format` przyjmuje jedną wartość.
 
 #### Pozostawienie wybranych własności (`keep`)
 
@@ -188,6 +188,22 @@ curl -X POST 'localhost:8080/api/json?remove=age' \
 - Usunięta własność znika razem z całą zawartością: `remove=user` dla `{"user": {"name": "a"}, "id": 1}` zwróci `{"id":1}`.
 - Kształt danych się nie zmienia: obiekt, z którego usunięto wszystkie własności, zostaje jako `{}`.
 
+#### Format wyjścia (`format`)
+
+Domyślnie odpowiedź jest zwarta, bez białych znaków. Parametr `format` wybiera format jawnie i przyjmuje jedną wartość, na razie `minify`:
+
+```sh
+curl -X POST 'localhost:8080/api/json?format=minify' \
+     -H 'Content-Type: application/json' \
+     -d '{"a": 1, "b": [1, 2]}'
+# {"a":1,"b":[1,2]}
+```
+
+- Wielkość liter ma znaczenie: `format=Minify` zwróci błąd.
+- Można łączyć z filtrami: `?keep=id&format=minify` najpierw filtruje, potem minifikuje.
+- Kształt danych się nie zmienia: znikają tylko białe znaki między tokenami, te wewnątrz wartości zostają.
+- `format=pretty` zacznie działać razem z dekoratorem formatowania; na razie zwraca błąd.
+
 #### Błędy
 
 Niepoprawne zapytanie zwraca `400 Bad Request` z opisem błędu:
@@ -204,3 +220,4 @@ curl -X POST 'localhost:8080/api/json?keep=' \
 - `keep` bez nazw własności (`keep=`, `keep=,`) → `{"error": "Parameter keep requires at least one property"}`
 - `remove` bez nazw własności (`remove=`, `remove=,`) → `{"error": "Parameter remove requires at least one property"}`
 - `keep` razem z `remove` → `{"error": "Transforms keep and remove cannot be used together"}`
+- nieobsługiwana wartość `format` (`format=`, `format=abc`, `format=pretty`) → `{"error": "Parameter format must be one of: minify"}`
