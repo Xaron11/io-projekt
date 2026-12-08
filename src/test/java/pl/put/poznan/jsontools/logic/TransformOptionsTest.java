@@ -151,6 +151,14 @@ public class TransformOptionsTest {
     }
 
     @Test
+    void withFormatPrettyEnablesPretty() {
+        TransformOptions options = TransformOptions.none().withFormat("pretty");
+
+        assertThat(options.isEnabled(TransformChainBuilder.PRETTY)).isTrue();
+        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isFalse();
+    }
+
+    @Test
     void trimsFormatValue() {
         TransformOptions options = TransformOptions.none().withFormat("  minify ");
 
