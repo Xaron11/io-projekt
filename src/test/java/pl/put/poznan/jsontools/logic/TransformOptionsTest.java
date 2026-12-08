@@ -137,6 +137,58 @@ public class TransformOptionsTest {
     }
 
     @Test
+    void withFormatNullLeavesMinifyDisabled() {
+        TransformOptions options = TransformOptions.none().withFormat(null);
+
+        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isFalse();
+    }
+
+    @Test
+    void withFormatMinifyEnablesMinify() {
+        TransformOptions options = TransformOptions.none().withFormat("minify");
+
+        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isTrue();
+    }
+
+    @Test
+    void trimsFormatValue() {
+        TransformOptions options = TransformOptions.none().withFormat("  minify ");
+
+        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isTrue();
+    }
+
+    @Test
+    void withFormatKeepsOtherOptions() {
+        TransformOptions options =
+                TransformOptions.none().withKeep(new String[] {"id"}).withFormat("minify");
+
+        assertThat(options.getTransforms())
+                .containsExactlyInAnyOrder(TransformChainBuilder.KEEP, TransformChainBuilder.MINIFY);
+        assertThat(options.getKeepProperties()).containsExactly("id");
+    }
+
+    @Test
+    void rejectsUnsupportedFormat() {
+        assertThatThrownBy(() -> TransformOptions.none().withFormat("abc"))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Parameter format must be one of: minify");
+    }
+
+    @Test
+    void formatIsCaseSensitive() {
+        assertThatThrownBy(() -> TransformOptions.none().withFormat("Minify"))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Parameter format must be one of: minify");
+    }
+
+    @Test
+    void rejectsEmptyFormat() {
+        assertThatThrownBy(() -> TransformOptions.none().withFormat(""))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Parameter format must be one of: minify");
+    }
+
+    @Test
     void setsCannotBeModified() {
         TransformOptions options =
                 TransformOptions.none().withKeep(new String[] {"id"}).withRemove(new String[] {"id"});

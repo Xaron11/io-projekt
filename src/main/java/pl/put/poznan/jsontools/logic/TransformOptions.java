@@ -80,6 +80,24 @@ public class TransformOptions {
     }
 
     /**
+     * Enables the transform matching the {@code format} parameter.
+     *
+     * @param format requested output format, or {@code null} if the parameter was not sent
+     * @return these options if {@code format} is {@code null}, otherwise new options
+     *     with the matching transform enabled
+     * @throws InvalidTransformOptionsException if the format is not supported
+     */
+    public TransformOptions withFormat(@Nullable String format) {
+        if (format == null) {
+            return this;
+        }
+        if (!TransformChainBuilder.MINIFY.equals(format.strip())) {
+            throw new InvalidTransformOptionsException("Parameter format must be one of: minify");
+        }
+        return withTransform(TransformChainBuilder.MINIFY);
+    }
+
+    /**
      * @param properties raw property names from the request
      * @param parameter  name of the request parameter, for the error message
      * @return trimmed names (case kept), without blanks and duplicates

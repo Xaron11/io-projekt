@@ -160,4 +160,46 @@ class JsonToolsControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error", startsWith("Invalid JSON")));
     }
+
+    @Test
+    void minifiesWhenFormatIsMinify() throws Exception {
+        postJson("/api/json?format=minify", "{ 'a' : 1, 'b' : [1, 2] }")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'a':1,'b':[1,2]}")));
+    }
+
+    @Test
+    void combinesKeepWithMinify() throws Exception {
+        postJson("/api/json?keep=id&format=minify", "{'id':1,'name':'x','age':3}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'id':1}")));
+    }
+
+    @Test
+    void combinesRemoveWithMinify() throws Exception {
+        postJson("/api/json?remove=id&format=minify", "{'id':1,'name':'x'}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(jsonString("{'name':'x'}")));
+    }
+
+    @Test
+    void rejectsUnsupportedFormat() throws Exception {
+        postJson("/api/json?format=abc", "{'a': 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify"));
+    }
+
+    @Test
+    void rejectsPrettyFormatUntilItIsImplemented() throws Exception {
+        postJson("/api/json?format=pretty", "{'a': 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify"));
+    }
+
+    @Test
+    void rejectsEmptyFormat() throws Exception {
+        postJson("/api/json?format=", "{'a': 1}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify"));
+    }
 }

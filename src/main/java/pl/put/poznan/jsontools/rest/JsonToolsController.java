@@ -39,6 +39,7 @@ public class JsonToolsController {
      * @param json   JSON document
      * @param keep   comma-separated names of the properties to keep (optional, enables the keep transform)
      * @param remove comma-separated names of the properties to remove (optional, enables the remove transform)
+     * @param format requested output format: {@code minify} (optional, enables the minify transform)
      * @return transformed JSON
      * @throws JsonProcessingException if the body is not valid JSON
      */
@@ -46,7 +47,8 @@ public class JsonToolsController {
     public String transform(
             @RequestBody String json,
             @RequestParam(value = "keep", required = false) String[] keep,
-            @RequestParam(value = "remove", required = false) String[] remove)
+            @RequestParam(value = "remove", required = false) String[] remove,
+            @RequestParam(value = "format", required = false) String format)
             throws JsonProcessingException {
 
         JsonNode rootJsonNode = mapper.readTree(json);
@@ -58,7 +60,8 @@ public class JsonToolsController {
         logger.debug(rootJsonNode.toString());
 
         JsonDocument document = new JsonDocument(rootJsonNode, OutputFormat.COMPACT);
-        TransformOptions options = TransformOptions.none().withKeep(keep).withRemove(remove);
+        TransformOptions options =
+                TransformOptions.none().withKeep(keep).withRemove(remove).withFormat(format);
 
         return serializer.serialize(chainBuilder.build(options).apply(document));
     }
