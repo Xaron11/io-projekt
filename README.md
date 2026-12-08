@@ -141,6 +141,16 @@ curl -X POST 'localhost:8080/api/json' \
 # {"a":1,"b":[1,2]}
 ```
 
+```sh
+curl -X POST 'localhost:8080/api/json?format=pretty' \
+     -H 'Content-Type: application/json' \
+     -d '{"a": 1, "b": [1, 2]}'
+# {
+#   "a" : 1,
+#   "b" : [ 1, 2 ]
+# }
+```
+
 HTTPie:
 
 ```sh
@@ -153,7 +163,7 @@ Dostępne transformacje:
 - `keep=...` – pozostawia tylko podane własności
 - `remove=...` – usuwa podane własności
 - `format=minify` – zwarty format
-- `format=pretty` – format z wcięciami (wkrótce)
+- `format=pretty` – format z wcięciami
 
 `keep` i `remove` nie mogą być użyte razem. Minify i pretty wykluczają się same przez to, że `format` przyjmuje jedną wartość.
 
@@ -190,7 +200,7 @@ curl -X POST 'localhost:8080/api/json?remove=age' \
 
 #### Format wyjścia (`format`)
 
-Domyślnie odpowiedź jest zwarta, bez białych znaków. Parametr `format` wybiera format jawnie i przyjmuje jedną wartość, na razie `minify`:
+Domyślnie odpowiedź jest zwarta, bez białych znaków. Parametr `format` wybiera format jawnie i przyjmuje jedną wartość – `minify` albo `pretty`:
 
 ```sh
 curl -X POST 'localhost:8080/api/json?format=minify' \
@@ -200,9 +210,9 @@ curl -X POST 'localhost:8080/api/json?format=minify' \
 ```
 
 - Wielkość liter ma znaczenie: `format=Minify` zwróci błąd.
-- Można łączyć z filtrami: `?keep=id&format=minify` najpierw filtruje, potem minifikuje.
-- Kształt danych się nie zmienia: znikają tylko białe znaki między tokenami, te wewnątrz wartości zostają.
-- `format=pretty` zacznie działać razem z dekoratorem formatowania; na razie zwraca błąd.
+- Można łączyć z filtrami: `?keep=id&format=pretty` najpierw filtruje, potem ustawia format wyjścia.
+- Kształt danych się nie zmienia: zmieniają się tylko białe znaki między tokenami, te wewnątrz wartości zostają.
+- `minify` i `pretty` wykluczają się same: `format` przyjmuje jedną wartość, więc nie da się poprosić o oba naraz.
 
 #### Błędy
 
@@ -220,4 +230,4 @@ curl -X POST 'localhost:8080/api/json?keep=' \
 - `keep` bez nazw własności (`keep=`, `keep=,`) → `{"error": "Parameter keep requires at least one property"}`
 - `remove` bez nazw własności (`remove=`, `remove=,`) → `{"error": "Parameter remove requires at least one property"}`
 - `keep` razem z `remove` → `{"error": "Transforms keep and remove cannot be used together"}`
-- nieobsługiwana wartość `format` (`format=`, `format=abc`, `format=pretty`) → `{"error": "Parameter format must be one of: minify"}`
+- nieobsługiwana wartość `format` (`format=`, `format=abc`) → `{"error": "Parameter format must be one of: minify, pretty"}`
