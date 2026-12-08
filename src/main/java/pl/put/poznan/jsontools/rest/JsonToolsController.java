@@ -39,7 +39,7 @@ public class JsonToolsController {
      * @param json   JSON document
      * @param keep   comma-separated names of the properties to keep (optional, enables the keep transform)
      * @param remove comma-separated names of the properties to remove (optional, enables the remove transform)
-     * @param format requested output format: {@code minify} (optional, enables the minify transform)
+     * @param format requested output format: {@code minify} or {@code pretty} (optional, enables the matching transform)
      * @return transformed JSON
      * @throws JsonProcessingException if the body is not valid JSON
      */
