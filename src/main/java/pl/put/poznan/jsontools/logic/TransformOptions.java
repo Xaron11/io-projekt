@@ -80,8 +80,7 @@ public class TransformOptions {
     }
 
     /**
-     * Enables the transform matching the {@code format} parameter. One parameter with one value,
-     * so minify and pretty cannot be requested together.
+     * Enables the transform matching the {@code format} parameter.
      *
      * @param format requested output format, or {@code null} if the parameter was not sent
      * @return these options if {@code format} is {@code null}, otherwise new options
@@ -93,7 +92,7 @@ public class TransformOptions {
             return this;
         }
         final String requested = format.strip();
-        if (!TransformChainBuilder.MINIFY.equals(requested) && !TransformChainBuilder.PRETTY.equals(requested)) {
+        if (!Set.of(TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY).contains(requested)) {
             throw new InvalidTransformOptionsException("Parameter format must be one of: minify, pretty");
         }
         return withTransform(requested);
