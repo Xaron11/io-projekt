@@ -1,5 +1,7 @@
 package pl.put.poznan.jsontools.logic;
 
+import org.springframework.lang.NonNull;
+
 /**
  * Decorator that sets the output format of a {@link JsonDocument} to {@link OutputFormat#PRETTY}.
  */
@@ -10,7 +12,7 @@ public class PrettyDecorator extends JsonTransformDecorator {
      *
      * @param inner wrapped transform
      */
-    public PrettyDecorator(JsonTransform inner) {
+    public PrettyDecorator(@NonNull JsonTransform inner) {
         super(inner);
     }
 
