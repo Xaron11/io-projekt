@@ -1,5 +1,6 @@
 package pl.put.poznan.jsontools.rest;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -186,20 +187,31 @@ class JsonToolsControllerTest {
     void rejectsUnsupportedFormat() throws Exception {
         postJson("/api/json?format=abc", "{'a': 1}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify"));
+                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify, pretty"));
     }
 
     @Test
-    void rejectsPrettyFormatUntilItIsImplemented() throws Exception {
-        postJson("/api/json?format=pretty", "{'a': 1}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify"));
+    void prettyPrintsWhenFormatIsPretty() throws Exception {
+        postJson("/api/json?format=pretty", "{'a':1,'b':[1,2]}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("\n")))
+                .andExpect(jsonPath("$.a").value(1))
+                .andExpect(jsonPath("$.b").isArray());
+    }
+
+    @Test
+    void combinesKeepWithPretty() throws Exception {
+        postJson("/api/json?keep=id&format=pretty", "{'id':1,'name':'x'}")
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("\n")))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").doesNotExist());
     }
 
     @Test
     void rejectsEmptyFormat() throws Exception {
         postJson("/api/json?format=", "{'a': 1}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify"));
+                .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify, pretty"));
     }
 }

@@ -72,6 +72,7 @@ public class TransformChainBuilder {
         registry.put(KEEP, (inner, options) -> new KeepPropertiesDecorator(inner, options.getKeepProperties()));
         registry.put(REMOVE, (inner, options) -> new RemovePropertiesDecorator(inner, options.getRemoveProperties()));
         registry.put(MINIFY, (inner, options) -> new MinifyDecorator(inner));
+        registry.put(PRETTY, (inner, options) -> new PrettyDecorator(inner));
         return new TransformChainBuilder(registry);
     }
 }

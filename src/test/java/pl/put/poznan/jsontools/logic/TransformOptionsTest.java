@@ -151,6 +151,14 @@ public class TransformOptionsTest {
     }
 
     @Test
+    void withFormatPrettyEnablesPretty() {
+        TransformOptions options = TransformOptions.none().withFormat("pretty");
+
+        assertThat(options.isEnabled(TransformChainBuilder.PRETTY)).isTrue();
+        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isFalse();
+    }
+
+    @Test
     void trimsFormatValue() {
         TransformOptions options = TransformOptions.none().withFormat("  minify ");
 
@@ -171,21 +179,21 @@ public class TransformOptionsTest {
     void rejectsUnsupportedFormat() {
         assertThatThrownBy(() -> TransformOptions.none().withFormat("abc"))
                 .isInstanceOf(InvalidTransformOptionsException.class)
-                .hasMessage("Parameter format must be one of: minify");
+                .hasMessage("Parameter format must be one of: minify, pretty");
     }
 
     @Test
     void formatIsCaseSensitive() {
         assertThatThrownBy(() -> TransformOptions.none().withFormat("Minify"))
                 .isInstanceOf(InvalidTransformOptionsException.class)
-                .hasMessage("Parameter format must be one of: minify");
+                .hasMessage("Parameter format must be one of: minify, pretty");
     }
 
     @Test
     void rejectsEmptyFormat() {
         assertThatThrownBy(() -> TransformOptions.none().withFormat(""))
                 .isInstanceOf(InvalidTransformOptionsException.class)
-                .hasMessage("Parameter format must be one of: minify");
+                .hasMessage("Parameter format must be one of: minify, pretty");
     }
 
     @Test

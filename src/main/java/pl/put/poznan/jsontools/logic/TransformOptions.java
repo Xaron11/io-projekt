@@ -91,10 +91,11 @@ public class TransformOptions {
         if (format == null) {
             return this;
         }
-        if (!TransformChainBuilder.MINIFY.equals(format.strip())) {
-            throw new InvalidTransformOptionsException("Parameter format must be one of: minify");
+        final String requested = format.strip();
+        if (!Set.of(TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY).contains(requested)) {
+            throw new InvalidTransformOptionsException("Parameter format must be one of: minify, pretty");
         }
-        return withTransform(TransformChainBuilder.MINIFY);
+        return withTransform(requested);
     }
 
     /**
