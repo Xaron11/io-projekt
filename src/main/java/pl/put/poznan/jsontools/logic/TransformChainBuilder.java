@@ -71,6 +71,7 @@ public class TransformChainBuilder {
         final Map<String, TransformFactory> registry = new LinkedHashMap<>();
         registry.put(KEEP, (inner, options) -> new KeepPropertiesDecorator(inner, options.getKeepProperties()));
         registry.put(REMOVE, (inner, options) -> new RemovePropertiesDecorator(inner, options.getRemoveProperties()));
+        registry.put(MINIFY, (inner, options) -> new MinifyDecorator(inner));
         return new TransformChainBuilder(registry);
     }
 }

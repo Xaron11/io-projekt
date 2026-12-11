@@ -113,6 +113,17 @@ public class TransformChainBuilderTest {
                 .hasMessage("Transforms not registered: b");
     }
 
+    @Test
+    void defaultTransformsSupportsMinifyAndSetsCompactFormat() {
+        TransformChainBuilder builder = TransformChainBuilder.withDefaultTransforms();
+        TransformOptions options = TransformOptions.none().withTransform(TransformChainBuilder.MINIFY);
+        JsonDocument prettyDocument = new JsonDocument(json("{}"), OutputFormat.PRETTY);
+
+        JsonDocument result = builder.build(options).apply(prettyDocument);
+
+        assertThat(result.getFormat()).isEqualTo(OutputFormat.COMPACT);
+    }
+
     static class RecordingDecorator extends JsonTransformDecorator {
         private final String name;
         private final List<String> log;
