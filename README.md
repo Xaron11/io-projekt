@@ -214,6 +214,22 @@ curl -X POST 'localhost:8080/api/json?format=minify' \
 - Kształt danych się nie zmienia: zmieniają się tylko białe znaki między tokenami, te wewnątrz wartości zostają.
 - `minify` i `pretty` wykluczają się same: `format` przyjmuje jedną wartość, więc nie da się poprosić o oba naraz.
 
+#### Porównanie tekstów (`/api/diff`)
+
+Endpoint: `POST /api/diff`, body to obiekt z dwoma tekstami `left` i `right` (np. dokumenty JSON). Zwraca numery (od 1) linii, które się różnią:
+
+```sh
+curl -X POST 'localhost:8080/api/diff' \
+     -H 'Content-Type: application/json' \
+     -d '{"left": "{\n  \"a\": 1,\n  \"b\": 2\n}", "right": "{\n  \"a\": 9,\n  \"b\": 2\n}"}'
+# {"lines":[2]}
+```
+
+- Porównywane są linie o tym samym numerze, z uwzględnieniem białych znaków.
+- Nadmiarowe linie dłuższego tekstu są różnicą: pusty tekst różni się od każdej linii drugiego.
+- Dwa puste teksty nie mają różnic: `{"lines":[]}`.
+- `\r\n` i `\n` są równoważne, końcowy znak nowej linii nie tworzy nowej linii.
+
 #### Błędy
 
 Niepoprawne zapytanie zwraca `400 Bad Request` z opisem błędu:
@@ -231,3 +247,4 @@ curl -X POST 'localhost:8080/api/json?keep=' \
 - `remove` bez nazw własności (`remove=`, `remove=,`) → `{"error": "Parameter remove requires at least one property"}`
 - `keep` razem z `remove` → `{"error": "Transforms keep and remove cannot be used together"}`
 - nieobsługiwana wartość `format` (`format=`, `format=abc`) → `{"error": "Parameter format must be one of: minify, pretty"}`
+- `/api/diff` bez tekstu `left` lub `right` albo z wartością niebędącą tekstem → `{"error": "Fields left and right must be strings"}`

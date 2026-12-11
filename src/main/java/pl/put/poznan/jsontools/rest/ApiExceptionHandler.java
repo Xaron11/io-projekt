@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
+import pl.put.poznan.jsontools.logic.exception.InvalidTextDiffRequestException;
 import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 
 /**
@@ -37,6 +38,15 @@ public class ApiExceptionHandler {
      */
     @ExceptionHandler(InvalidJsonException.class)
     public ResponseEntity<Map<String, String>> handleEmptyJson(InvalidJsonException e) {
+        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    }
+
+    /**
+     * @param e text comparison request without both texts
+     * @return 400 response
+     */
+    @ExceptionHandler(InvalidTextDiffRequestException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidTextDiffRequest(InvalidTextDiffRequestException e) {
         return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
     }
 }
