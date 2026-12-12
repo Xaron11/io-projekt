@@ -1,0 +1,115 @@
+@startuml class-diagram
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam dpi 120
+hide empty members
+
+package "rest" {
+  class JsonToolsController {
+    + transform(json: String, keep: String[], remove: String[], format: String): String
+  }
+  class TextDiffController {
+    + diff(body: String): Map<String, List<Integer>>
+  }
+}
+
+package "logic" {
+  class TransformChainBuilder {
+    - registry: Map<String, TransformFactory>
+    + build(options: TransformOptions): JsonTransform
+    + {static} withDefaultTransforms(): TransformChainBuilder
+  }
+
+  interface TransformFactory <<functional>> {
+    + create(inner: JsonTransform, options: TransformOptions): JsonTransform
+  }
+
+  class TransformOptions {
+    - transforms: Set<String>
+    - keepProperties: Set<String>
+    - removeProperties: Set<String>
+    + {static} none(): TransformOptions
+    + withKeep(properties: String[]): TransformOptions
+    + withRemove(properties: String[]): TransformOptions
+    + withFormat(format: String): TransformOptions
+    + isEnabled(name: String): boolean
+  }
+
+  interface JsonTransform <<functional>> {
+    + apply(document: JsonDocument): JsonDocument
+  }
+
+  class IdentityTransform {
+    + apply(document: JsonDocument): JsonDocument
+  }
+
+  abstract class JsonTransformDecorator {
+    - inner: JsonTransform
+    + apply(document: JsonDocument): JsonDocument
+    # {abstract} decorate(document: JsonDocument): JsonDocument
+  }
+
+  class KeepPropertiesDecorator {
+    - properties: Set<String>
+    # decorate(document: JsonDocument): JsonDocument
+  }
+  class RemovePropertiesDecorator {
+    - properties: Set<String>
+    # decorate(document: JsonDocument): JsonDocument
+  }
+  class MinifyDecorator {
+    # decorate(document: JsonDocument): JsonDocument
+  }
+  class PrettyDecorator {
+    # decorate(document: JsonDocument): JsonDocument
+  }
+
+  class JsonPropertyFilter <<utility>> {
+    + {static} filter(node: JsonNode, keepProperty: Predicate<String>): JsonNode
+  }
+
+  class JsonDocument {
+    - node: JsonNode
+    - format: OutputFormat
+    + withNode(newNode: JsonNode): JsonDocument
+    + withFormat(newFormat: OutputFormat): JsonDocument
+  }
+
+  enum OutputFormat {
+    COMPACT
+    PRETTY
+  }
+
+  class JsonDocumentSerializer {
+    + serialize(document: JsonDocument): String
+  }
+
+  class TextDiff <<utility>> {
+    + {static} differingLines(left: String, right: String): List<Integer>
+  }
+}
+
+JsonToolsController ..> TransformChainBuilder : uses
+JsonToolsController ..> TransformOptions : creates
+JsonToolsController ..> JsonDocumentSerializer : uses
+TextDiffController ..> TextDiff : uses
+
+TransformChainBuilder o-- TransformFactory : registry
+TransformChainBuilder ..> JsonTransform : builds
+TransformFactory ..> TransformOptions
+
+JsonTransform <|.. IdentityTransform
+JsonTransform <|.. JsonTransformDecorator
+JsonTransformDecorator <|-- KeepPropertiesDecorator
+JsonTransformDecorator <|-- RemovePropertiesDecorator
+JsonTransformDecorator <|-- MinifyDecorator
+JsonTransformDecorator <|-- PrettyDecorator
+KeepPropertiesDecorator ..> JsonPropertyFilter
+RemovePropertiesDecorator ..> JsonPropertyFilter
+
+JsonTransform ..> JsonDocument
+JsonDocument --> OutputFormat : format
+JsonDocumentSerializer ..> JsonDocument
+@enduml
