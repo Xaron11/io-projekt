@@ -36,6 +36,16 @@ Przewidywany czas/capacity: 64h
 - Damian: 4h
 - Bartosz: 4h
 
+## Diagram klas
+
+![Diagram klas UML](docs/uml/class-diagram.png)
+
+Regeneracja diagramu:
+
+```sh
+plantuml -tpng docs/uml/class-diagram.puml
+```
+
 ## Uruchomienie
 
 ### Wymagania
