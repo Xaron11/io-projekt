@@ -25,15 +25,22 @@ package "logic" {
   }
 
   class TransformOptions {
-    - transforms: Set<String>
-    - keepProperties: Set<String>
-    - removeProperties: Set<String>
+    - arguments: Map<TransformType, Set<String>>
     + {static} none(): TransformOptions
-    + withTransform(name: String): TransformOptions
     + withKeep(properties: String[0..*]): TransformOptions
     + withRemove(properties: String[0..*]): TransformOptions
     + withFormat(format: String): TransformOptions
-    + isEnabled(name: String): boolean
+    + isEnabled(type: TransformType): boolean
+    + getTransforms(): Set<TransformType>
+    + getArguments(type: TransformType): Set<String>
+  }
+
+  enum TransformType {
+    KEEP
+    REMOVE
+    MINIFY
+    PRETTY
+    + getName(): String
   }
 
   interface JsonTransform <<functional>> {
@@ -70,6 +77,8 @@ package "logic" {
 
   class JsonDocument {
     - node: JsonNode
+    + getNode(): JsonNode
+    + getFormat(): OutputFormat
     + withNode(newNode: JsonNode): JsonDocument
     + withFormat(newFormat: OutputFormat): JsonDocument
   }
@@ -77,6 +86,11 @@ package "logic" {
   enum OutputFormat {
     COMPACT
     PRETTY
+  }
+
+  class JsonDocumentParser {
+    + parse(json: String): JsonDocument
+    + parseNode(json: String): JsonNode
   }
 
   class JsonDocumentSerializer {
@@ -88,14 +102,15 @@ package "logic" {
   }
 }
 
+JsonToolsController ..> JsonDocumentParser : <<use>>
 JsonToolsController ..> TransformChainBuilder : <<use>>
 JsonToolsController ..> TransformOptions : <<use>>
 JsonToolsController ..> JsonDocumentSerializer : <<use>>
-JsonToolsController ..> JsonDocument : <<create>>
+TextDiffController ..> JsonDocumentParser : <<use>>
 TextDiffController ..> TextDiff : <<use>>
 
 TransformChainBuilder ..> JsonTransform : <<use>>
-TransformChainBuilder o--> "-registry\n*" TransformFactory
+TransformChainBuilder [type: TransformType] o--> "-registry\n0..1" TransformFactory
 TransformChainBuilder ..> IdentityTransform : <<create>>
 TransformChainBuilder ..> KeepPropertiesDecorator : <<create>>
 TransformChainBuilder ..> RemovePropertiesDecorator : <<create>>
@@ -103,6 +118,7 @@ TransformChainBuilder ..> MinifyDecorator : <<create>>
 TransformChainBuilder ..> PrettyDecorator : <<create>>
 TransformFactory ..> TransformOptions
 TransformFactory ..> JsonTransform
+TransformOptions --> "-transforms\n*" TransformType
 
 JsonTransform <|.. IdentityTransform
 JsonTransform <|.. JsonTransformDecorator
@@ -116,5 +132,6 @@ RemovePropertiesDecorator ..> JsonPropertyFilter
 
 JsonTransform ..> JsonDocument
 JsonDocument --> "-format\n1" OutputFormat
+JsonDocumentParser ..> JsonDocument : <<create>>
 JsonDocumentSerializer ..> JsonDocument
 @enduml
