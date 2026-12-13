@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.lang.Nullable;
 import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 
@@ -15,6 +16,8 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 public class TransformOptions {
     private static final TransformOptions NONE = new TransformOptions(Set.of(), Map.of());
     private static final List<TransformType> FORMATS = List.of(TransformType.MINIFY, TransformType.PRETTY);
+    private static final List<List<TransformType>> EXCLUSIVE = List.of(
+            List.of(TransformType.KEEP, TransformType.REMOVE), List.of(TransformType.MINIFY, TransformType.PRETTY));
 
     /** Enabled transforms. */
     private final Set<TransformType> transforms;
@@ -42,8 +45,21 @@ public class TransformOptions {
     /**
      * @param type transform to enable
      * @return new options with the given transform also enabled
+     * @throws InvalidTransformOptionsException if a transform that excludes this one is already enabled
      */
-    public TransformOptions withTransform(TransformType type) {
+    private TransformOptions withTransform(TransformType type) {
+        for (List<TransformType> group : EXCLUSIVE) {
+            if (!group.contains(type)) {
+                continue;
+            }
+            for (TransformType other : group) {
+                if (other != type && isEnabled(other)) {
+                    throw new InvalidTransformOptionsException("Transforms "
+                            + group.stream().map(TransformType::getName).collect(Collectors.joining(" and "))
+                            + " cannot be used together");
+                }
+            }
+        }
         final Set<TransformType> enabled = EnumSet.of(type);
         enabled.addAll(transforms);
         return new TransformOptions(enabled, arguments);
@@ -56,6 +72,7 @@ public class TransformOptions {
      * @return these options if {@code properties} is {@code null}, otherwise new options with keep enabled
      *     and the trimmed property names (case kept), without blanks and duplicates
      * @throws InvalidTransformOptionsException if the parameter was sent without any property name
+     *     or remove is already enabled
      */
     public TransformOptions withKeep(@Nullable String[] properties) {
         return withProperties(TransformType.KEEP, properties);
@@ -68,6 +85,7 @@ public class TransformOptions {
      * @return these options if {@code properties} is {@code null}, otherwise new options with remove enabled
      *     and the trimmed property names (case kept), without blanks and duplicates
      * @throws InvalidTransformOptionsException if the parameter was sent without any property name
+     *     or keep is already enabled
      */
     public TransformOptions withRemove(@Nullable String[] properties) {
         return withProperties(TransformType.REMOVE, properties);
@@ -79,7 +97,7 @@ public class TransformOptions {
      * @param format requested output format, or {@code null} if the parameter was not sent
      * @return these options if {@code format} is {@code null}, otherwise new options
      *     with the matching transform enabled
-     * @throws InvalidTransformOptionsException if the format is not supported
+     * @throws InvalidTransformOptionsException if the format is not supported or another format is already enabled
      */
     public TransformOptions withFormat(@Nullable String format) {
         if (format == null) {

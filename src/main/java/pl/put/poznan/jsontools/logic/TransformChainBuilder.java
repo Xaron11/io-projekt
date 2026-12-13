@@ -5,7 +5,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 
 /**
  * Builds a chain of decorators from request options, in the declaration order of {@link TransformType}.
@@ -23,9 +22,8 @@ public class TransformChainBuilder {
     }
 
     /**
-     * @param options request options
+     * @param options request options, already validated
      * @return chain of enabled transforms
-     * @throws InvalidTransformOptionsException if minify and pretty or keep and remove are both enabled
      * @throws IllegalStateException if an enabled transform is not registered (programming error)
      */
     public JsonTransform build(TransformOptions options) {
@@ -38,12 +36,6 @@ public class TransformChainBuilder {
         }
         if (!unregistered.isEmpty()) {
             throw new IllegalStateException("Transforms not registered: " + String.join(", ", unregistered));
-        }
-        if (options.isEnabled(TransformType.MINIFY) && options.isEnabled(TransformType.PRETTY)) {
-            throw new InvalidTransformOptionsException("Transforms minify and pretty cannot be used together");
-        }
-        if (options.isEnabled(TransformType.KEEP) && options.isEnabled(TransformType.REMOVE)) {
-            throw new InvalidTransformOptionsException("Transforms keep and remove cannot be used together");
         }
         for (Map.Entry<TransformType, TransformFactory> entry : registry.entrySet()) {
             if (options.isEnabled(entry.getKey())) {

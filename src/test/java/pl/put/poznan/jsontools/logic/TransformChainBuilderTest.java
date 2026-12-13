@@ -9,7 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 
 public class TransformChainBuilderTest {
 
@@ -56,28 +55,6 @@ public class TransformChainBuilderTest {
     }
 
     @Test
-    void minifyAndPrettyCannotBeUsedTogether() {
-        TransformChainBuilder testCase = builderWith(TransformType.MINIFY, TransformType.PRETTY);
-        TransformOptions options =
-                TransformOptions.none().withTransform(TransformType.MINIFY).withTransform(TransformType.PRETTY);
-
-        assertThatThrownBy(() -> testCase.build(options))
-                .isInstanceOf(InvalidTransformOptionsException.class)
-                .hasMessage("Transforms minify and pretty cannot be used together");
-    }
-
-    @Test
-    void keepAndRemoveCannotBeUsedTogether() {
-        TransformChainBuilder testCase = builderWith(TransformType.KEEP, TransformType.REMOVE);
-        TransformOptions options =
-                TransformOptions.none().withKeep(new String[] {"id"}).withRemove(new String[] {"name"});
-
-        assertThatThrownBy(() -> testCase.build(options))
-                .isInstanceOf(InvalidTransformOptionsException.class)
-                .hasMessage("Transforms keep and remove cannot be used together");
-    }
-
-    @Test
     void defaultTransformsRemoveGivenProperties() {
         JsonDocument input = new JsonDocument(json("{'id':1,'name':'x'}"), OutputFormat.COMPACT);
         TransformOptions options = TransformOptions.none().withRemove(new String[] {"id"});
@@ -115,7 +92,7 @@ public class TransformChainBuilderTest {
     @Test
     void defaultTransformsSupportsMinifyAndSetsCompactFormat() {
         TransformChainBuilder builder = TransformChainBuilder.withDefaultTransforms();
-        TransformOptions options = TransformOptions.none().withTransform(TransformType.MINIFY);
+        TransformOptions options = TransformOptions.none().withFormat("minify");
         JsonDocument prettyDocument = new JsonDocument(json("{}"), OutputFormat.PRETTY);
 
         JsonDocument result = builder.build(options).apply(prettyDocument);
@@ -126,7 +103,7 @@ public class TransformChainBuilderTest {
     @Test
     void defaultTransformsSupportsPrettyAndSetsPrettyFormat() {
         TransformChainBuilder builder = TransformChainBuilder.withDefaultTransforms();
-        TransformOptions options = TransformOptions.none().withTransform(TransformType.PRETTY);
+        TransformOptions options = TransformOptions.none().withFormat("pretty");
         JsonDocument compactDocument = new JsonDocument(json("{}"), OutputFormat.COMPACT);
 
         JsonDocument result = builder.build(options).apply(compactDocument);
