@@ -1,33 +1,35 @@
 package pl.put.poznan.jsontools.logic;
 
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.lang.Nullable;
 import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 
 /**
- * Immutable options requested by the client: the names of the enabled transforms
- * and the arguments they need.
+ * Immutable options requested by the client: the enabled transforms and the arguments they need.
  */
 public class TransformOptions {
-    private static final TransformOptions NONE = new TransformOptions(Set.of(), Set.of(), Set.of());
+    private static final TransformOptions NONE = new TransformOptions(Set.of(), Map.of());
+    private static final List<TransformType> FORMATS = List.of(TransformType.MINIFY, TransformType.PRETTY);
 
-    /** Names of the enabled transforms, matching the keys of the {@link TransformChainBuilder} registry. */
-    private final Set<String> transforms;
-    /** Names of the properties kept by the keep transform (case-sensitive). */
-    private final Set<String> keepProperties;
-    /** Names of the properties removed by the remove transform (case-sensitive). */
-    private final Set<String> removeProperties;
+    /** Enabled transforms. */
+    private final Set<TransformType> transforms;
+    /** Arguments of the enabled transforms that take any, e.g. property names for keep and remove. */
+    private final Map<TransformType, Set<String>> arguments;
 
     /**
-     * @param transforms       names of the enabled transforms
-     * @param keepProperties   names of the properties to keep
-     * @param removeProperties names of the properties to remove
+     * @param transforms enabled transforms
+     * @param arguments  arguments of the enabled transforms
      */
-    private TransformOptions(Set<String> transforms, Set<String> keepProperties, Set<String> removeProperties) {
+    private TransformOptions(Set<TransformType> transforms, Map<TransformType, Set<String>> arguments) {
         this.transforms = Set.copyOf(transforms);
-        this.keepProperties = Set.copyOf(keepProperties);
-        this.removeProperties = Set.copyOf(removeProperties);
+        final Map<TransformType, Set<String>> copy = new EnumMap<>(TransformType.class);
+        arguments.forEach((type, values) -> copy.put(type, Set.copyOf(values)));
+        this.arguments = Map.copyOf(copy);
     }
 
     /**
@@ -38,13 +40,13 @@ public class TransformOptions {
     }
 
     /**
-     * @param name transform name, as registered in {@link TransformChainBuilder}
+     * @param type transform to enable
      * @return new options with the given transform also enabled
      */
-    public TransformOptions withTransform(String name) {
-        final Set<String> enabled = new HashSet<>(transforms);
-        enabled.add(name);
-        return new TransformOptions(enabled, keepProperties, removeProperties);
+    public TransformOptions withTransform(TransformType type) {
+        final Set<TransformType> enabled = EnumSet.of(type);
+        enabled.addAll(transforms);
+        return new TransformOptions(enabled, arguments);
     }
 
     /**
@@ -56,11 +58,7 @@ public class TransformOptions {
      * @throws InvalidTransformOptionsException if the parameter was sent without any property name
      */
     public TransformOptions withKeep(@Nullable String[] properties) {
-        if (properties == null) {
-            return this;
-        }
-        final Set<String> keep = normalizeProperties(properties, TransformChainBuilder.KEEP);
-        return new TransformOptions(withTransform(TransformChainBuilder.KEEP).transforms, keep, removeProperties);
+        return withProperties(TransformType.KEEP, properties);
     }
 
     /**
@@ -72,11 +70,7 @@ public class TransformOptions {
      * @throws InvalidTransformOptionsException if the parameter was sent without any property name
      */
     public TransformOptions withRemove(@Nullable String[] properties) {
-        if (properties == null) {
-            return this;
-        }
-        final Set<String> remove = normalizeProperties(properties, TransformChainBuilder.REMOVE);
-        return new TransformOptions(withTransform(TransformChainBuilder.REMOVE).transforms, keepProperties, remove);
+        return withProperties(TransformType.REMOVE, properties);
     }
 
     /**
@@ -92,10 +86,22 @@ public class TransformOptions {
             return this;
         }
         final String requested = format.strip();
-        if (!Set.of(TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY).contains(requested)) {
-            throw new InvalidTransformOptionsException("Parameter format must be one of: minify, pretty");
+        for (TransformType type : FORMATS) {
+            if (type.getName().equals(requested)) {
+                return withTransform(type);
+            }
         }
-        return withTransform(requested);
+        throw new InvalidTransformOptionsException("Parameter format must be one of: minify, pretty");
+    }
+
+    private TransformOptions withProperties(TransformType type, @Nullable String[] properties) {
+        if (properties == null) {
+            return this;
+        }
+        final Map<TransformType, Set<String>> newArguments = new EnumMap<>(TransformType.class);
+        newArguments.putAll(arguments);
+        newArguments.put(type, normalizeProperties(properties, type.getName()));
+        return new TransformOptions(withTransform(type).transforms, newArguments);
     }
 
     /**
@@ -119,31 +125,25 @@ public class TransformOptions {
     }
 
     /**
-     * @param name transform name
+     * @param type transform
      * @return {@code true} if the transform is enabled
      */
-    public boolean isEnabled(String name) {
-        return transforms.contains(name);
+    public boolean isEnabled(TransformType type) {
+        return transforms.contains(type);
     }
 
     /**
-     * @return unmodifiable set of enabled transform names
+     * @return unmodifiable set of enabled transforms
      */
-    public Set<String> getTransforms() {
+    public Set<TransformType> getTransforms() {
         return transforms;
     }
 
     /**
-     * @return unmodifiable set of the names of the properties to keep (case-sensitive)
+     * @param type transform
+     * @return unmodifiable set of the transform's arguments, empty if it has none
      */
-    public Set<String> getKeepProperties() {
-        return keepProperties;
-    }
-
-    /**
-     * @return unmodifiable set of the names of the properties to remove (case-sensitive)
-     */
-    public Set<String> getRemoveProperties() {
-        return removeProperties;
+    public Set<String> getArguments(TransformType type) {
+        return arguments.getOrDefault(type, Set.of());
     }
 }

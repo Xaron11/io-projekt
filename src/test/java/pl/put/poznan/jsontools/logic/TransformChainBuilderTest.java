@@ -16,17 +16,17 @@ public class TransformChainBuilderTest {
     private final List<String> log = new ArrayList<>();
     private final JsonDocument document = new JsonDocument(json("{}"), OutputFormat.COMPACT);
 
-    private TransformChainBuilder builderWith(String... names) {
-        final LinkedHashMap<String, TransformFactory> registry = new LinkedHashMap<>();
-        for (String name : names) {
-            registry.put(name, (inner, options) -> new RecordingDecorator(inner, name, log));
+    private TransformChainBuilder builderWith(TransformType... types) {
+        final Map<TransformType, TransformFactory> registry = new LinkedHashMap<>();
+        for (TransformType type : types) {
+            registry.put(type, (inner, options) -> new RecordingDecorator(inner, type.getName(), log));
         }
         return new TransformChainBuilder(registry);
     }
 
     @Test
     void noOptionsReturnsDocumentUnchanged() {
-        TransformChainBuilder testCase = builderWith("a", "b", "c");
+        TransformChainBuilder testCase = builderWith(TransformType.values());
         TransformOptions options = TransformOptions.none();
 
         JsonDocument result = testCase.build(options).apply(document);
@@ -36,31 +36,30 @@ public class TransformChainBuilderTest {
     }
 
     @Test
-    void appliesTransformsInRegistryOrder() {
-        TransformChainBuilder testCase = builderWith("a", "b", "c");
-        TransformOptions options = TransformOptions.none().withTransform("c").withTransform("a");
+    void appliesTransformsInTransformTypeOrder() {
+        TransformChainBuilder testCase = builderWith(TransformType.PRETTY, TransformType.MINIFY, TransformType.KEEP);
+        TransformOptions options = TransformOptions.none().withFormat("pretty").withKeep(new String[] {"id"});
 
         testCase.build(options).apply(document);
 
-        assertThat(log).containsExactly("a", "c");
+        assertThat(log).containsExactly("keep", "pretty");
     }
 
     @Test
     void unregisteredTransformsAreReportedInAlphabeticalOrder() {
-        TransformChainBuilder testCase = builderWith("a");
-        TransformOptions options = TransformOptions.none().withTransform("xyz").withTransform("abc");
+        TransformChainBuilder testCase = builderWith(TransformType.KEEP);
+        TransformOptions options = TransformOptions.none().withFormat("pretty").withRemove(new String[] {"id"});
 
         assertThatThrownBy(() -> testCase.build(options))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Transforms not registered: abc, xyz");
+                .hasMessage("Transforms not registered: pretty, remove");
     }
 
     @Test
     void minifyAndPrettyCannotBeUsedTogether() {
-        TransformChainBuilder testCase = builderWith(TransformChainBuilder.MINIFY, TransformChainBuilder.PRETTY);
-        TransformOptions options = TransformOptions.none()
-                .withTransform(TransformChainBuilder.MINIFY)
-                .withTransform(TransformChainBuilder.PRETTY);
+        TransformChainBuilder testCase = builderWith(TransformType.MINIFY, TransformType.PRETTY);
+        TransformOptions options =
+                TransformOptions.none().withTransform(TransformType.MINIFY).withTransform(TransformType.PRETTY);
 
         assertThatThrownBy(() -> testCase.build(options))
                 .isInstanceOf(InvalidTransformOptionsException.class)
@@ -69,7 +68,7 @@ public class TransformChainBuilderTest {
 
     @Test
     void keepAndRemoveCannotBeUsedTogether() {
-        TransformChainBuilder testCase = builderWith(TransformChainBuilder.KEEP, TransformChainBuilder.REMOVE);
+        TransformChainBuilder testCase = builderWith(TransformType.KEEP, TransformType.REMOVE);
         TransformOptions options =
                 TransformOptions.none().withKeep(new String[] {"id"}).withRemove(new String[] {"name"});
 
@@ -102,21 +101,21 @@ public class TransformChainBuilderTest {
 
     @Test
     void registryIsCopied() {
-        Map<String, TransformFactory> registry = new LinkedHashMap<>();
-        registry.put("a", (inner, options) -> new RecordingDecorator(inner, "a", log));
+        Map<TransformType, TransformFactory> registry = new LinkedHashMap<>();
+        registry.put(TransformType.MINIFY, (inner, options) -> new RecordingDecorator(inner, "minify", log));
         TransformChainBuilder testCase = new TransformChainBuilder(registry);
-        registry.put("b", (inner, options) -> new RecordingDecorator(inner, "b", log));
-        TransformOptions options = TransformOptions.none().withTransform("b");
+        registry.put(TransformType.PRETTY, (inner, options) -> new RecordingDecorator(inner, "pretty", log));
+        TransformOptions options = TransformOptions.none().withFormat("pretty");
 
         assertThatThrownBy(() -> testCase.build(options))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Transforms not registered: b");
+                .hasMessage("Transforms not registered: pretty");
     }
 
     @Test
     void defaultTransformsSupportsMinifyAndSetsCompactFormat() {
         TransformChainBuilder builder = TransformChainBuilder.withDefaultTransforms();
-        TransformOptions options = TransformOptions.none().withTransform(TransformChainBuilder.MINIFY);
+        TransformOptions options = TransformOptions.none().withTransform(TransformType.MINIFY);
         JsonDocument prettyDocument = new JsonDocument(json("{}"), OutputFormat.PRETTY);
 
         JsonDocument result = builder.build(options).apply(prettyDocument);
@@ -127,7 +126,7 @@ public class TransformChainBuilderTest {
     @Test
     void defaultTransformsSupportsPrettyAndSetsPrettyFormat() {
         TransformChainBuilder builder = TransformChainBuilder.withDefaultTransforms();
-        TransformOptions options = TransformOptions.none().withTransform(TransformChainBuilder.PRETTY);
+        TransformOptions options = TransformOptions.none().withTransform(TransformType.PRETTY);
         JsonDocument compactDocument = new JsonDocument(json("{}"), OutputFormat.COMPACT);
 
         JsonDocument result = builder.build(options).apply(compactDocument);
