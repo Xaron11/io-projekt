@@ -2,13 +2,12 @@
 
 skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam packageStyle rectangle
 skinparam dpi 120
 hide empty members
 
 package "rest" {
   class JsonToolsController {
-    + transform(json: String, keep: String[], remove: String[], format: String): String
+    + transform(json: String, keep: String[0..*], remove: String[0..*], format: String): String
   }
   class TextDiffController {
     + diff(body: String): Map<String, List<Integer>>
@@ -17,7 +16,6 @@ package "rest" {
 
 package "logic" {
   class TransformChainBuilder {
-    - registry: Map<String, TransformFactory>
     + build(options: TransformOptions): JsonTransform
     + {static} withDefaultTransforms(): TransformChainBuilder
   }
@@ -31,8 +29,9 @@ package "logic" {
     - keepProperties: Set<String>
     - removeProperties: Set<String>
     + {static} none(): TransformOptions
-    + withKeep(properties: String[]): TransformOptions
-    + withRemove(properties: String[]): TransformOptions
+    + withTransform(name: String): TransformOptions
+    + withKeep(properties: String[0..*]): TransformOptions
+    + withRemove(properties: String[0..*]): TransformOptions
     + withFormat(format: String): TransformOptions
     + isEnabled(name: String): boolean
   }
@@ -46,8 +45,7 @@ package "logic" {
   }
 
   abstract class JsonTransformDecorator {
-    - inner: JsonTransform
-    + apply(document: JsonDocument): JsonDocument
+    + apply(document: JsonDocument): JsonDocument {leaf}
     # {abstract} decorate(document: JsonDocument): JsonDocument
   }
 
@@ -72,7 +70,6 @@ package "logic" {
 
   class JsonDocument {
     - node: JsonNode
-    - format: OutputFormat
     + withNode(newNode: JsonNode): JsonDocument
     + withFormat(newFormat: OutputFormat): JsonDocument
   }
@@ -91,17 +88,25 @@ package "logic" {
   }
 }
 
-JsonToolsController ..> TransformChainBuilder : uses
-JsonToolsController ..> TransformOptions : creates
-JsonToolsController ..> JsonDocumentSerializer : uses
-TextDiffController ..> TextDiff : uses
+JsonToolsController ..> TransformChainBuilder : <<use>>
+JsonToolsController ..> TransformOptions : <<use>>
+JsonToolsController ..> JsonDocumentSerializer : <<use>>
+JsonToolsController ..> JsonDocument : <<create>>
+TextDiffController ..> TextDiff : <<use>>
 
-TransformChainBuilder o-- TransformFactory : registry
-TransformChainBuilder ..> JsonTransform : builds
+TransformChainBuilder ..> JsonTransform : <<use>>
+TransformChainBuilder o--> "-registry\n*" TransformFactory
+TransformChainBuilder ..> IdentityTransform : <<create>>
+TransformChainBuilder ..> KeepPropertiesDecorator : <<create>>
+TransformChainBuilder ..> RemovePropertiesDecorator : <<create>>
+TransformChainBuilder ..> MinifyDecorator : <<create>>
+TransformChainBuilder ..> PrettyDecorator : <<create>>
 TransformFactory ..> TransformOptions
+TransformFactory ..> JsonTransform
 
 JsonTransform <|.. IdentityTransform
 JsonTransform <|.. JsonTransformDecorator
+JsonTransformDecorator o-right-> "-inner\n1" JsonTransform
 JsonTransformDecorator <|-- KeepPropertiesDecorator
 JsonTransformDecorator <|-- RemovePropertiesDecorator
 JsonTransformDecorator <|-- MinifyDecorator
@@ -110,6 +115,6 @@ KeepPropertiesDecorator ..> JsonPropertyFilter
 RemovePropertiesDecorator ..> JsonPropertyFilter
 
 JsonTransform ..> JsonDocument
-JsonDocument --> OutputFormat : format
+JsonDocument --> "-format\n1" OutputFormat
 JsonDocumentSerializer ..> JsonDocument
 @enduml
