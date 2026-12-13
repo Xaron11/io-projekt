@@ -1,9 +1,7 @@
 package pl.put.poznan.jsontools.rest;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -12,8 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import pl.put.poznan.jsontools.logic.JsonDocumentParser;
 import pl.put.poznan.jsontools.logic.TextDiff;
-import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
 import pl.put.poznan.jsontools.logic.exception.InvalidTextDiffRequestException;
 
 /**
@@ -24,8 +22,7 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTextDiffRequestException;
 public class TextDiffController {
 
     private static final Logger logger = LoggerFactory.getLogger(TextDiffController.class);
-    private static final ObjectMapper mapper =
-            new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final JsonDocumentParser parser = new JsonDocumentParser();
 
     /**
      * Compares the texts from the request body {@code {"left": "...", "right": "..."}}.
@@ -36,11 +33,8 @@ public class TextDiffController {
      */
     @PostMapping(consumes = "application/json", produces = "application/json")
     public Map<String, List<Integer>> diff(@RequestBody String body) throws JsonProcessingException {
-        JsonNode request = mapper.readTree(body);
+        JsonNode request = parser.parseNode(body);
 
-        if (request.isMissingNode()) {
-            throw new InvalidJsonException("Request body is empty");
-        }
         if (!request.path("left").isTextual() || !request.path("right").isTextual()) {
             throw new InvalidTextDiffRequestException("Fields left and right must be strings");
         }
