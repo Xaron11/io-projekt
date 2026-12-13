@@ -17,22 +17,63 @@ public class TransformOptionsTest {
     }
 
     @Test
-    void withTransformEnablesOnlyGivenTransforms() {
+    void enablesOnlyRequestedTransforms() {
         TransformOptions options =
-                TransformOptions.none().withTransform(TransformType.MINIFY).withTransform(TransformType.PRETTY);
+                TransformOptions.none().withKeep(new String[] {"id"}).withFormat("pretty");
 
-        assertThat(options.isEnabled(TransformType.MINIFY)).isTrue();
-        assertThat(options.isEnabled(TransformType.PRETTY)).isTrue();
-        assertThat(options.isEnabled(TransformType.KEEP)).isFalse();
+        assertThat(options.getTransforms()).containsExactlyInAnyOrder(TransformType.KEEP, TransformType.PRETTY);
     }
 
     @Test
-    void withTransformDoesNotChangeOriginal() {
+    void doesNotChangeOriginal() {
         TransformOptions original = TransformOptions.none();
 
-        original.withTransform(TransformType.MINIFY);
+        original.withKeep(new String[] {"id"}).withFormat("minify");
 
-        assertThat(original.isEnabled(TransformType.MINIFY)).isFalse();
+        assertThat(original.getTransforms()).isEmpty();
+        assertThat(original.getArguments(TransformType.KEEP)).isEmpty();
+    }
+
+    @Test
+    void keepAndRemoveCannotBeUsedTogether() {
+        TransformOptions withKeep = TransformOptions.none().withKeep(new String[] {"id"});
+        TransformOptions withRemove = TransformOptions.none().withRemove(new String[] {"id"});
+
+        assertThatThrownBy(() -> withKeep.withRemove(new String[] {"name"}))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Transforms keep and remove cannot be used together");
+        assertThatThrownBy(() -> withRemove.withKeep(new String[] {"name"}))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Transforms keep and remove cannot be used together");
+    }
+
+    @Test
+    void minifyAndPrettyCannotBeUsedTogether() {
+        TransformOptions withMinify = TransformOptions.none().withFormat("minify");
+        TransformOptions withPretty = TransformOptions.none().withFormat("pretty");
+
+        assertThatThrownBy(() -> withMinify.withFormat("pretty"))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Transforms minify and pretty cannot be used together");
+        assertThatThrownBy(() -> withPretty.withFormat("minify"))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Transforms minify and pretty cannot be used together");
+    }
+
+    @Test
+    void sameFormatTwiceIsAllowed() {
+        TransformOptions options = TransformOptions.none().withFormat("minify").withFormat("minify");
+
+        assertThat(options.getTransforms()).containsExactly(TransformType.MINIFY);
+    }
+
+    @Test
+    void reportsMissingPropertiesBeforeConflict() {
+        TransformOptions withKeep = TransformOptions.none().withKeep(new String[] {"id"});
+
+        assertThatThrownBy(() -> withKeep.withRemove(new String[] {""}))
+                .isInstanceOf(InvalidTransformOptionsException.class)
+                .hasMessage("Parameter remove requires at least one property");
     }
 
     @Test
@@ -53,8 +94,7 @@ public class TransformOptionsTest {
 
     @Test
     void withKeepKeepsOtherTransforms() {
-        TransformOptions options =
-                TransformOptions.none().withTransform(TransformType.MINIFY).withKeep(new String[] {"id"});
+        TransformOptions options = TransformOptions.none().withFormat("minify").withKeep(new String[] {"id"});
 
         assertThat(options.getTransforms()).containsExactlyInAnyOrder(TransformType.MINIFY, TransformType.KEEP);
     }
@@ -102,14 +142,9 @@ public class TransformOptionsTest {
 
     @Test
     void withRemoveKeepsOtherOptions() {
-        TransformOptions options = TransformOptions.none()
-                .withTransform(TransformType.MINIFY)
-                .withKeep(new String[] {"id"})
-                .withRemove(new String[] {"name"});
+        TransformOptions options = TransformOptions.none().withFormat("minify").withRemove(new String[] {"name"});
 
-        assertThat(options.getTransforms())
-                .containsExactlyInAnyOrder(TransformType.MINIFY, TransformType.KEEP, TransformType.REMOVE);
-        assertThat(options.getArguments(TransformType.KEEP)).containsExactly("id");
+        assertThat(options.getTransforms()).containsExactlyInAnyOrder(TransformType.MINIFY, TransformType.REMOVE);
         assertThat(options.getArguments(TransformType.REMOVE)).containsExactly("name");
     }
 
@@ -199,12 +234,13 @@ public class TransformOptionsTest {
 
     @Test
     void setsCannotBeModified() {
-        TransformOptions options =
-                TransformOptions.none().withKeep(new String[] {"id"}).withRemove(new String[] {"id"});
+        TransformOptions options = TransformOptions.none().withKeep(new String[] {"id"});
+        TransformOptions removeOptions = TransformOptions.none().withRemove(new String[] {"id"});
 
         assertThatThrownBy(() -> options.getArguments(TransformType.KEEP).add("name"))
                 .isInstanceOf(UnsupportedOperationException.class);
-        assertThatThrownBy(() -> options.getArguments(TransformType.REMOVE).add("name"))
+        assertThatThrownBy(
+                        () -> removeOptions.getArguments(TransformType.REMOVE).add("name"))
                 .isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> options.getTransforms().add(TransformType.MINIFY))
                 .isInstanceOf(UnsupportedOperationException.class);
