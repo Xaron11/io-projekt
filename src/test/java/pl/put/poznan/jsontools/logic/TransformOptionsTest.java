@@ -12,49 +12,51 @@ public class TransformOptionsTest {
         TransformOptions options = TransformOptions.none();
 
         assertThat(options.getTransforms()).isEmpty();
-        assertThat(options.getKeepProperties()).isEmpty();
-        assertThat(options.getRemoveProperties()).isEmpty();
+        assertThat(options.getArguments(TransformType.KEEP)).isEmpty();
+        assertThat(options.getArguments(TransformType.REMOVE)).isEmpty();
     }
 
     @Test
-    void withTransformEnablesOnlyGivenNames() {
-        TransformOptions options = TransformOptions.none().withTransform("a").withTransform("b");
+    void withTransformEnablesOnlyGivenTransforms() {
+        TransformOptions options =
+                TransformOptions.none().withTransform(TransformType.MINIFY).withTransform(TransformType.PRETTY);
 
-        assertThat(options.isEnabled("a")).isTrue();
-        assertThat(options.isEnabled("b")).isTrue();
-        assertThat(options.isEnabled("c")).isFalse();
+        assertThat(options.isEnabled(TransformType.MINIFY)).isTrue();
+        assertThat(options.isEnabled(TransformType.PRETTY)).isTrue();
+        assertThat(options.isEnabled(TransformType.KEEP)).isFalse();
     }
 
     @Test
     void withTransformDoesNotChangeOriginal() {
         TransformOptions original = TransformOptions.none();
 
-        original.withTransform("a");
+        original.withTransform(TransformType.MINIFY);
 
-        assertThat(original.isEnabled("a")).isFalse();
+        assertThat(original.isEnabled(TransformType.MINIFY)).isFalse();
     }
 
     @Test
     void withKeepNullLeavesKeepDisabled() {
         TransformOptions options = TransformOptions.none().withKeep(null);
 
-        assertThat(options.isEnabled(TransformChainBuilder.KEEP)).isFalse();
-        assertThat(options.getKeepProperties()).isEmpty();
+        assertThat(options.isEnabled(TransformType.KEEP)).isFalse();
+        assertThat(options.getArguments(TransformType.KEEP)).isEmpty();
     }
 
     @Test
     void withKeepEnablesKeep() {
         TransformOptions options = TransformOptions.none().withKeep(new String[] {"id"});
 
-        assertThat(options.isEnabled(TransformChainBuilder.KEEP)).isTrue();
-        assertThat(options.getKeepProperties()).containsExactly("id");
+        assertThat(options.isEnabled(TransformType.KEEP)).isTrue();
+        assertThat(options.getArguments(TransformType.KEEP)).containsExactly("id");
     }
 
     @Test
     void withKeepKeepsOtherTransforms() {
-        TransformOptions options = TransformOptions.none().withTransform("a").withKeep(new String[] {"id"});
+        TransformOptions options =
+                TransformOptions.none().withTransform(TransformType.MINIFY).withKeep(new String[] {"id"});
 
-        assertThat(options.getTransforms()).containsExactlyInAnyOrder("a", TransformChainBuilder.KEEP);
+        assertThat(options.getTransforms()).containsExactlyInAnyOrder(TransformType.MINIFY, TransformType.KEEP);
     }
 
     @Test
@@ -63,14 +65,14 @@ public class TransformOptionsTest {
 
         TransformOptions options = TransformOptions.none().withKeep(keep);
 
-        assertThat(options.getKeepProperties()).containsExactlyInAnyOrder("id", "name");
+        assertThat(options.getArguments(TransformType.KEEP)).containsExactlyInAnyOrder("id", "name");
     }
 
     @Test
     void keepsCaseOfKeepProperties() {
         TransformOptions options = TransformOptions.none().withKeep(new String[] {"Name", "name"});
 
-        assertThat(options.getKeepProperties()).containsExactlyInAnyOrder("Name", "name");
+        assertThat(options.getArguments(TransformType.KEEP)).containsExactlyInAnyOrder("Name", "name");
     }
 
     @Test
@@ -86,29 +88,29 @@ public class TransformOptionsTest {
     void withRemoveNullLeavesRemoveDisabled() {
         TransformOptions options = TransformOptions.none().withRemove(null);
 
-        assertThat(options.isEnabled(TransformChainBuilder.REMOVE)).isFalse();
-        assertThat(options.getRemoveProperties()).isEmpty();
+        assertThat(options.isEnabled(TransformType.REMOVE)).isFalse();
+        assertThat(options.getArguments(TransformType.REMOVE)).isEmpty();
     }
 
     @Test
     void withRemoveEnablesRemove() {
         TransformOptions options = TransformOptions.none().withRemove(new String[] {"id"});
 
-        assertThat(options.isEnabled(TransformChainBuilder.REMOVE)).isTrue();
-        assertThat(options.getRemoveProperties()).containsExactly("id");
+        assertThat(options.isEnabled(TransformType.REMOVE)).isTrue();
+        assertThat(options.getArguments(TransformType.REMOVE)).containsExactly("id");
     }
 
     @Test
     void withRemoveKeepsOtherOptions() {
         TransformOptions options = TransformOptions.none()
-                .withTransform("a")
+                .withTransform(TransformType.MINIFY)
                 .withKeep(new String[] {"id"})
                 .withRemove(new String[] {"name"});
 
         assertThat(options.getTransforms())
-                .containsExactlyInAnyOrder("a", TransformChainBuilder.KEEP, TransformChainBuilder.REMOVE);
-        assertThat(options.getKeepProperties()).containsExactly("id");
-        assertThat(options.getRemoveProperties()).containsExactly("name");
+                .containsExactlyInAnyOrder(TransformType.MINIFY, TransformType.KEEP, TransformType.REMOVE);
+        assertThat(options.getArguments(TransformType.KEEP)).containsExactly("id");
+        assertThat(options.getArguments(TransformType.REMOVE)).containsExactly("name");
     }
 
     @Test
@@ -117,14 +119,14 @@ public class TransformOptionsTest {
 
         TransformOptions options = TransformOptions.none().withRemove(remove);
 
-        assertThat(options.getRemoveProperties()).containsExactlyInAnyOrder("id", "name");
+        assertThat(options.getArguments(TransformType.REMOVE)).containsExactlyInAnyOrder("id", "name");
     }
 
     @Test
     void keepsCaseOfRemoveProperties() {
         TransformOptions options = TransformOptions.none().withRemove(new String[] {"Name", "name"});
 
-        assertThat(options.getRemoveProperties()).containsExactlyInAnyOrder("Name", "name");
+        assertThat(options.getArguments(TransformType.REMOVE)).containsExactlyInAnyOrder("Name", "name");
     }
 
     @Test
@@ -140,29 +142,29 @@ public class TransformOptionsTest {
     void withFormatNullLeavesMinifyDisabled() {
         TransformOptions options = TransformOptions.none().withFormat(null);
 
-        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isFalse();
+        assertThat(options.isEnabled(TransformType.MINIFY)).isFalse();
     }
 
     @Test
     void withFormatMinifyEnablesMinify() {
         TransformOptions options = TransformOptions.none().withFormat("minify");
 
-        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isTrue();
+        assertThat(options.isEnabled(TransformType.MINIFY)).isTrue();
     }
 
     @Test
     void withFormatPrettyEnablesPretty() {
         TransformOptions options = TransformOptions.none().withFormat("pretty");
 
-        assertThat(options.isEnabled(TransformChainBuilder.PRETTY)).isTrue();
-        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isFalse();
+        assertThat(options.isEnabled(TransformType.PRETTY)).isTrue();
+        assertThat(options.isEnabled(TransformType.MINIFY)).isFalse();
     }
 
     @Test
     void trimsFormatValue() {
         TransformOptions options = TransformOptions.none().withFormat("  minify ");
 
-        assertThat(options.isEnabled(TransformChainBuilder.MINIFY)).isTrue();
+        assertThat(options.isEnabled(TransformType.MINIFY)).isTrue();
     }
 
     @Test
@@ -170,9 +172,8 @@ public class TransformOptionsTest {
         TransformOptions options =
                 TransformOptions.none().withKeep(new String[] {"id"}).withFormat("minify");
 
-        assertThat(options.getTransforms())
-                .containsExactlyInAnyOrder(TransformChainBuilder.KEEP, TransformChainBuilder.MINIFY);
-        assertThat(options.getKeepProperties()).containsExactly("id");
+        assertThat(options.getTransforms()).containsExactlyInAnyOrder(TransformType.KEEP, TransformType.MINIFY);
+        assertThat(options.getArguments(TransformType.KEEP)).containsExactly("id");
     }
 
     @Test
@@ -201,10 +202,11 @@ public class TransformOptionsTest {
         TransformOptions options =
                 TransformOptions.none().withKeep(new String[] {"id"}).withRemove(new String[] {"id"});
 
-        assertThatThrownBy(() -> options.getKeepProperties().add("name"))
+        assertThatThrownBy(() -> options.getArguments(TransformType.KEEP).add("name"))
                 .isInstanceOf(UnsupportedOperationException.class);
-        assertThatThrownBy(() -> options.getRemoveProperties().add("name"))
+        assertThatThrownBy(() -> options.getArguments(TransformType.REMOVE).add("name"))
                 .isInstanceOf(UnsupportedOperationException.class);
-        assertThatThrownBy(() -> options.getTransforms().add("a")).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> options.getTransforms().add(TransformType.MINIFY))
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 }
