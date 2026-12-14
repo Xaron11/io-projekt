@@ -10,6 +10,8 @@ public abstract class JsonTransformDecorator implements JsonTransform {
     private final JsonTransform inner;
 
     /**
+     * Creates a decorator wrapping another transform.
+     *
      * @param inner wrapped transform
      */
     protected JsonTransformDecorator(JsonTransform inner) {

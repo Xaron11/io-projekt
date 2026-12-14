@@ -11,6 +11,8 @@ public class KeepPropertiesDecorator extends JsonTransformDecorator {
     private final Set<String> properties;
 
     /**
+     * Creates a keep decorator wrapping another transform.
+     *
      * @param inner      wrapped transform
      * @param properties names of the properties to keep (case-sensitive)
      */

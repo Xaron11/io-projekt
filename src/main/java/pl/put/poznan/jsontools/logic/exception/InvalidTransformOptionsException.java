@@ -5,6 +5,8 @@ package pl.put.poznan.jsontools.logic.exception;
  */
 public class InvalidTransformOptionsException extends RuntimeException {
     /**
+     * Creates an exception with the given message.
+     *
      * @param message error description returned to the client
      */
     public InvalidTransformOptionsException(String message) {

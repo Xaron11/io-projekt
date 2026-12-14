@@ -14,6 +14,8 @@ public class TransformChainBuilder {
     private final Map<TransformType, TransformFactory> registry;
 
     /**
+     * Creates a builder that knows the given transforms.
+     *
      * @param registry transforms mapped to decorator factories (copied)
      */
     public TransformChainBuilder(Map<TransformType, TransformFactory> registry) {

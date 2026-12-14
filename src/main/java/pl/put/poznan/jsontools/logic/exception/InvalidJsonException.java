@@ -5,6 +5,8 @@ package pl.put.poznan.jsontools.logic.exception;
  */
 public class InvalidJsonException extends RuntimeException {
     /**
+     * Creates an exception with the given message.
+     *
      * @param message error description returned to the client
      */
     public InvalidJsonException(String message) {

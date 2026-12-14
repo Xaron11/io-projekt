@@ -14,6 +14,8 @@ public class JsonDocument {
     private final OutputFormat format;
 
     /**
+     * Creates a document from a JSON tree and an output format.
+     *
      * @param node   root of the JSON tree
      * @param format output format
      */

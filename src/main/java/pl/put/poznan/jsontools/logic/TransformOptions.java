@@ -28,6 +28,8 @@ public class TransformOptions {
     private final Map<TransformType, Set<String>> arguments;
 
     /**
+     * Creates options holding immutable copies of the given collections.
+     *
      * @param transforms enabled transforms
      * @param arguments  arguments of the enabled transforms
      */
