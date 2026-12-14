@@ -10,6 +10,7 @@ import java.util.TreeSet;
  * Builds a chain of decorators from request options, in the declaration order of {@link TransformType}.
  */
 public class TransformChainBuilder {
+    /** Decorator factory for each supported transform. */
     private final Map<TransformType, TransformFactory> registry;
 
     /**
@@ -22,6 +23,8 @@ public class TransformChainBuilder {
     }
 
     /**
+     * Builds the chain of decorators for the enabled transforms.
+     *
      * @param options request options, already validated
      * @return chain of enabled transforms
      * @throws IllegalStateException if an enabled transform is not registered (programming error)
@@ -46,6 +49,8 @@ public class TransformChainBuilder {
     }
 
     /**
+     * Creates a builder that knows every transform supported by the API.
+     *
      * @return builder with all transforms registered
      */
     public static TransformChainBuilder withDefaultTransforms() {

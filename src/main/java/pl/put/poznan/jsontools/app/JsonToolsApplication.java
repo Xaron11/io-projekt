@@ -7,6 +7,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication(scanBasePackages = {"pl.put.poznan.jsontools.rest"})
 public class JsonToolsApplication {
 
+    /**
+     * Starts the application.
+     *
+     * @param args command-line arguments passed to Spring Boot
+     */
     public static void main(String[] args) {
         SpringApplication.run(JsonToolsApplication.class, args);
     }

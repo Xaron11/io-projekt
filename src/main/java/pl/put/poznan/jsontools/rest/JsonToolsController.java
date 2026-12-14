@@ -21,9 +21,13 @@ import pl.put.poznan.jsontools.logic.TransformOptions;
 @RequestMapping("/api/json")
 public class JsonToolsController {
 
+    /** Logger of this controller. */
     private static final Logger logger = LoggerFactory.getLogger(JsonToolsController.class);
+    /** Parser of request bodies. */
     private static final JsonDocumentParser parser = new JsonDocumentParser();
+    /** Builder of the transform chain from request options. */
     private static final TransformChainBuilder chainBuilder = TransformChainBuilder.withDefaultTransforms();
+    /** Serializer of the transformed document. */
     private static final JsonDocumentSerializer serializer = new JsonDocumentSerializer();
 
     /**

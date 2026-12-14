@@ -15,6 +15,8 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 @RestControllerAdvice
 public class ApiExceptionHandler {
     /**
+     * Returns a {@code 400} response with the parser's message when the request body is not valid JSON.
+     *
      * @param e JSON parsing error
      * @return 400 response
      */
@@ -24,6 +26,8 @@ public class ApiExceptionHandler {
     }
 
     /**
+     * Returns a {@code 400} response when the transform parameters are invalid.
+     *
      * @param e invalid transform options
      * @return 400 response
      */
@@ -33,6 +37,8 @@ public class ApiExceptionHandler {
     }
 
     /**
+     * Returns a {@code 400} response when the request body contains no JSON document.
+     *
      * @param e empty request body
      * @return 400 response
      */
@@ -42,6 +48,8 @@ public class ApiExceptionHandler {
     }
 
     /**
+     * Returns a {@code 400} response when the text comparison request lacks a text.
+     *
      * @param e text comparison request without both texts
      * @return 400 response
      */

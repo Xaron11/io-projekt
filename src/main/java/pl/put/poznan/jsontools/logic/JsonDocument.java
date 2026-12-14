@@ -8,7 +8,9 @@ import org.springframework.lang.NonNull;
  * Immutable JSON tree with its output format, passed through the chain of transforms.
  */
 public class JsonDocument {
+    /** Root of the JSON tree. */
     private final JsonNode node;
+    /** Format used when serializing the document. */
     private final OutputFormat format;
 
     /**
@@ -37,6 +39,8 @@ public class JsonDocument {
     }
 
     /**
+     * Returns a copy with another JSON tree and the same output format.
+     *
      * @param newNode new JSON tree
      * @return new document with the given tree and the same format
      */
@@ -45,6 +49,8 @@ public class JsonDocument {
     }
 
     /**
+     * Returns a copy with the same JSON tree and another output format.
+     *
      * @param newFormat new output format
      * @return new document with the same tree and the given format
      */

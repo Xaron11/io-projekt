@@ -10,6 +10,7 @@ import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
  * Parses request bodies into {@link JsonDocument}s; the counterpart of {@link JsonDocumentSerializer}.
  */
 public class JsonDocumentParser {
+    /** Jackson mapper that rejects content after the first JSON document. */
     private static final ObjectMapper objectMapper =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
@@ -19,6 +20,8 @@ public class JsonDocumentParser {
     public JsonDocumentParser() {}
 
     /**
+     * Parses JSON text into a document in compact format.
+     *
      * @param json JSON text
      * @return document with the parsed tree and {@link OutputFormat#COMPACT} format
      * @throws JsonProcessingException if the text is not a single valid JSON document
@@ -29,6 +32,8 @@ public class JsonDocumentParser {
     }
 
     /**
+     * Parses JSON text into a JSON tree.
+     *
      * @param json JSON text
      * @return root of the parsed tree
      * @throws JsonProcessingException if the text is not a single valid JSON document

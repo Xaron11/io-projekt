@@ -7,6 +7,7 @@ import org.springframework.lang.NonNull;
  * Keeps only the given properties in every JSON object, at any depth.
  */
 public class KeepPropertiesDecorator extends JsonTransformDecorator {
+    /** Names of the properties to keep. */
     private final Set<String> properties;
 
     /**
@@ -19,6 +20,8 @@ public class KeepPropertiesDecorator extends JsonTransformDecorator {
     }
 
     /**
+     * Removes every property not on the list, at any depth.
+     *
      * @param document result of the wrapped transform
      * @return document whose objects contain only the given properties
      */

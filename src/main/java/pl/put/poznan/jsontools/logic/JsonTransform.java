@@ -7,6 +7,8 @@ package pl.put.poznan.jsontools.logic;
 @FunctionalInterface
 public interface JsonTransform {
     /**
+     * Applies the transform to a document.
+     *
      * @param document input document
      * @return transformed document
      */
