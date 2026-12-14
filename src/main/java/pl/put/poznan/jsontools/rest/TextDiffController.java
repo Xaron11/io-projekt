@@ -38,6 +38,8 @@ public class TextDiffController {
      */
     @PostMapping(consumes = "application/json", produces = "application/json")
     public Map<String, List<Integer>> diff(@RequestBody String body) throws JsonProcessingException {
+        logger.info("Diff request received");
+
         JsonNode request = parser.parseNode(body);
 
         if (!request.path("left").isTextual() || !request.path("right").isTextual()) {
@@ -46,6 +48,7 @@ public class TextDiffController {
 
         List<Integer> lines = TextDiff.differingLines(
                 request.get("left").asText(), request.get("right").asText());
+        logger.info("Diff completed, {} differing line(s)", lines.size());
         logger.debug("Differing lines: {}", lines);
         return Map.of("lines", lines);
     }
