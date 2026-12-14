@@ -100,4 +100,14 @@ class TextDiffControllerTest {
                     .containsExactly("Diff request received", "Diff completed, 1 differing line(s)");
         }
     }
+
+    @Test
+    void logsRejectedRequestAtWarn() throws Exception {
+        try (LogCapture logs = LogCapture.of(ApiExceptionHandler.class)) {
+            postBody("{\"left\": \"a\"}").andExpect(status().isBadRequest());
+
+            assertThat(logs.messages(Level.WARN))
+                    .containsExactly("Rejected POST /api/diff: Fields left and right must be strings");
+        }
+    }
 }

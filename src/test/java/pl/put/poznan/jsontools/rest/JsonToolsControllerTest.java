@@ -229,4 +229,25 @@ class JsonToolsControllerTest {
                             "Transform completed, 1 transform(s) applied");
         }
     }
+
+    @Test
+    void logsRejectedRequestAtWarn() throws Exception {
+        try (LogCapture logs = LogCapture.of(ApiExceptionHandler.class)) {
+            postJson("/api/json?keep=a&remove=b", "{'a':1}").andExpect(status().isBadRequest());
+
+            assertThat(logs.messages(Level.WARN))
+                    .containsExactly("Rejected POST /api/json: Transforms keep and remove cannot be used together");
+        }
+    }
+
+    @Test
+    void logsInvalidJsonAtWarn() throws Exception {
+        try (LogCapture logs = LogCapture.of(ApiExceptionHandler.class)) {
+            postJson("/api/json", "{'a': ").andExpect(status().isBadRequest());
+
+            assertThat(logs.messages(Level.WARN))
+                    .hasSize(1)
+                    .allMatch(message -> message.startsWith("Rejected POST /api/json: Invalid JSON"));
+        }
+    }
 }
