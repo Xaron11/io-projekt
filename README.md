@@ -70,6 +70,26 @@ java -jar target/json-tools-0.1.0-SNAPSHOT.jar
 
 Aplikacja startuje na porcie 8080 (inny port: `--server.port=18080`).
 
+### Logowanie
+
+Aplikacja loguje przez [SLF4J](http://www.slf4j.org/) (Logback):
+
+- **INFO** – kontrolery REST: przyjęte żądanie i podsumowanie wyniku.
+- **DEBUG** – warstwa logiki: treść żądania, kolejne kroki transformacji, serializacja i porównanie tekstów.
+
+Poziomy ustawia `src/main/resources/application.properties`:
+
+```properties
+logging.level.root= WARN
+logging.level.pl.put.poznan.jsontools= DEBUG
+```
+
+Same logi INFO:
+
+```sh
+mvn spring-boot:run -Dspring-boot.run.arguments=--logging.level.pl.put.poznan.jsontools=INFO
+```
+
 ### Testy
 
 ```sh
