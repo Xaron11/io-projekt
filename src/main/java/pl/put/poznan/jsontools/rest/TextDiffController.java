@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.put.poznan.jsontools.logic.JsonDocumentParser;
 import pl.put.poznan.jsontools.logic.TextDiff;
+import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
 import pl.put.poznan.jsontools.logic.exception.InvalidTextDiffRequestException;
 
 /**
@@ -32,6 +33,8 @@ public class TextDiffController {
      * @param body JSON object with the texts to compare
      * @return {@code {"lines": [...]}} with the numbers (from 1) of the differing lines
      * @throws JsonProcessingException if the body is not valid JSON
+     * @throws InvalidJsonException if the body contains no JSON document
+     * @throws InvalidTextDiffRequestException if {@code left} or {@code right} is missing or not a string
      */
     @PostMapping(consumes = "application/json", produces = "application/json")
     public Map<String, List<Integer>> diff(@RequestBody String body) throws JsonProcessingException {

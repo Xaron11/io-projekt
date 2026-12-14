@@ -13,6 +13,8 @@ import pl.put.poznan.jsontools.logic.JsonDocumentParser;
 import pl.put.poznan.jsontools.logic.JsonDocumentSerializer;
 import pl.put.poznan.jsontools.logic.TransformChainBuilder;
 import pl.put.poznan.jsontools.logic.TransformOptions;
+import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
+import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
 
 /**
  * REST endpoint {@code /api/json} for transforming JSON documents.
@@ -41,6 +43,8 @@ public class JsonToolsController {
      * @param format requested output format: {@code minify} or {@code pretty} (optional, enables the matching transform)
      * @return transformed JSON
      * @throws JsonProcessingException if the body is not valid JSON
+     * @throws InvalidJsonException if the body contains no JSON document
+     * @throws InvalidTransformOptionsException if the parameters are invalid or cannot be used together
      */
     @PostMapping(consumes = "application/json", produces = "application/json")
     public String transform(

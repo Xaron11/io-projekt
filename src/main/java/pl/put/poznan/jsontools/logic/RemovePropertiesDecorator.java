@@ -11,6 +11,8 @@ public class RemovePropertiesDecorator extends JsonTransformDecorator {
     private final Set<String> properties;
 
     /**
+     * Creates a remove decorator wrapping another transform.
+     *
      * @param inner      wrapped transform
      * @param properties names of the properties to remove (case-sensitive)
      */
