@@ -5,8 +5,10 @@ import static pl.put.poznan.jsontools.JsonFixtures.fixture;
 import static pl.put.poznan.jsontools.JsonFixtures.json;
 import static pl.put.poznan.jsontools.JsonFixtures.jsonString;
 
+import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import pl.put.poznan.jsontools.LogCapture;
 
 public class JsonDocumentSerializerTest {
     private final JsonDocumentSerializer documentSerializer = new JsonDocumentSerializer();
@@ -34,5 +36,14 @@ public class JsonDocumentSerializerTest {
 
         String testCase = documentSerializer.serialize(document);
         assertThat(json(testCase)).isEqualTo(rootJsonNode);
+    }
+
+    @Test
+    void logsFormatAtDebug() {
+        try (LogCapture logs = LogCapture.of(JsonDocumentSerializer.class)) {
+            documentSerializer.serialize(new JsonDocument(rootJsonNode, OutputFormat.PRETTY));
+
+            assertThat(logs.messages(Level.DEBUG)).containsExactly("Serializing document as PRETTY");
+        }
     }
 }

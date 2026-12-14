@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static pl.put.poznan.jsontools.JsonFixtures.fixtureText;
 import static pl.put.poznan.jsontools.JsonFixtures.jsonString;
 
+import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
+import pl.put.poznan.jsontools.LogCapture;
 
 class TextDiffTest {
 
@@ -72,5 +74,14 @@ class TextDiffTest {
     void rejectsNullText() {
         assertThatThrownBy(() -> TextDiff.differingLines(null, "a")).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> TextDiff.differingLines("a", null)).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void logsLineCountsAtDebug() {
+        try (LogCapture logs = LogCapture.of(TextDiff.class)) {
+            TextDiff.differingLines("a\nb", "a");
+
+            assertThat(logs.messages(Level.DEBUG)).containsExactly("Comparing 2 and 1 lines");
+        }
     }
 }
