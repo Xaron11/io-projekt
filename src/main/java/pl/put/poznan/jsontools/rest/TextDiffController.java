@@ -21,7 +21,9 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTextDiffRequestException;
 @RequestMapping("/api/diff")
 public class TextDiffController {
 
+    /** Logger of this controller. */
     private static final Logger logger = LoggerFactory.getLogger(TextDiffController.class);
+    /** Parser of request bodies. */
     private static final JsonDocumentParser parser = new JsonDocumentParser();
 
     /**

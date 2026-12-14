@@ -7,6 +7,7 @@ import org.springframework.lang.NonNull;
  * Removes the given properties from every JSON object, at any depth.
  */
 public class RemovePropertiesDecorator extends JsonTransformDecorator {
+    /** Names of the properties to remove. */
     private final Set<String> properties;
 
     /**
@@ -19,6 +20,8 @@ public class RemovePropertiesDecorator extends JsonTransformDecorator {
     }
 
     /**
+     * Removes the listed properties, at any depth.
+     *
      * @param document result of the wrapped transform
      * @return document whose objects no longer contain the given properties
      */

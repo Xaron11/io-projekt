@@ -11,6 +11,7 @@ import org.springframework.lang.NonNull;
  */
 public final class TextDiff {
 
+    /** Utility class, not instantiated. */
     private TextDiff() {}
 
     /**
@@ -39,6 +40,12 @@ public final class TextDiff {
         return result;
     }
 
+    /**
+     * Splits a text into lines.
+     *
+     * @param text text to split
+     * @return lines without line breaks, without the empty line after a trailing line break
+     */
     private static List<String> lines(String text) {
         final List<String> lines = new ArrayList<>(Arrays.asList(text.split("\r?\n", -1)));
         if (lines.get(lines.size() - 1).isEmpty()) {

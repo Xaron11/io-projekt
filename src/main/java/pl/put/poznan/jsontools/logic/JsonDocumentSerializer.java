@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class JsonDocumentSerializer {
 
+    /** Jackson mapper writing the JSON tree to text. */
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
@@ -16,6 +17,8 @@ public class JsonDocumentSerializer {
     public JsonDocumentSerializer() {}
 
     /**
+     * Writes the document as JSON text in its output format.
+     *
      * @param document document to serialize
      * @return JSON string
      * @throws IllegalStateException if serialization fails (server-side error)

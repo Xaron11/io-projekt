@@ -14,8 +14,11 @@ import pl.put.poznan.jsontools.logic.exception.InvalidTransformOptionsException;
  * Immutable options requested by the client: the enabled transforms and the arguments they need.
  */
 public class TransformOptions {
+    /** Shared instance with no transforms enabled. */
     private static final TransformOptions NONE = new TransformOptions(Set.of(), Map.of());
+    /** Transforms selected by the {@code format} parameter. */
     private static final List<TransformType> FORMATS = List.of(TransformType.MINIFY, TransformType.PRETTY);
+    /** Groups of transforms of which at most one can be enabled. */
     private static final List<List<TransformType>> EXCLUSIVE = List.of(
             List.of(TransformType.KEEP, TransformType.REMOVE), List.of(TransformType.MINIFY, TransformType.PRETTY));
 
@@ -36,6 +39,8 @@ public class TransformOptions {
     }
 
     /**
+     * Returns the starting options, with no transforms enabled.
+     *
      * @return options with no transforms enabled
      */
     public static TransformOptions none() {
@@ -43,6 +48,8 @@ public class TransformOptions {
     }
 
     /**
+     * Enables a transform, checking that it does not exclude an already enabled one.
+     *
      * @param type transform to enable
      * @return new options with the given transform also enabled
      * @throws InvalidTransformOptionsException if a transform that excludes this one is already enabled
@@ -112,6 +119,15 @@ public class TransformOptions {
         throw new InvalidTransformOptionsException("Parameter format must be one of: minify, pretty");
     }
 
+    /**
+     * Enables a transform that takes property names, when its request parameter was sent.
+     *
+     * @param type       transform that takes property names
+     * @param properties raw property names from the request, or {@code null} if the parameter was not sent
+     * @return these options if {@code properties} is {@code null}, otherwise new options
+     *     with the transform enabled and its normalized property names
+     * @throws InvalidTransformOptionsException if no property name is left or an exclusive transform is enabled
+     */
     private TransformOptions withProperties(TransformType type, @Nullable String[] properties) {
         if (properties == null) {
             return this;
@@ -123,6 +139,8 @@ public class TransformOptions {
     }
 
     /**
+     * Cleans up the property names sent in a request parameter.
+     *
      * @param properties raw property names from the request
      * @param parameter  name of the request parameter, for the error message
      * @return trimmed names (case kept), without blanks and duplicates
@@ -143,6 +161,8 @@ public class TransformOptions {
     }
 
     /**
+     * Checks whether a transform is enabled.
+     *
      * @param type transform
      * @return {@code true} if the transform is enabled
      */

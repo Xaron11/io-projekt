@@ -5,6 +5,8 @@ package pl.put.poznan.jsontools.logic;
  */
 public class IdentityTransform implements JsonTransform {
     /**
+     * Returns the document unchanged.
+     *
      * @param document input document
      * @return the same document
      */

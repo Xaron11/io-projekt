@@ -6,6 +6,7 @@ import java.util.Objects;
  * Base decorator: runs the wrapped transform first, then {@link #decorate(JsonDocument)}.
  */
 public abstract class JsonTransformDecorator implements JsonTransform {
+    /** Wrapped transform, applied before this decorator. */
     private final JsonTransform inner;
 
     /**
@@ -16,6 +17,8 @@ public abstract class JsonTransformDecorator implements JsonTransform {
     }
 
     /**
+     * Applies the wrapped transform, then this decorator's change.
+     *
      * @param document input document
      * @return document after the wrapped transform and this decorator
      */
