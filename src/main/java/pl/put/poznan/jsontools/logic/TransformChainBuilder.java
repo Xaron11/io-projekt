@@ -5,11 +5,15 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Builds a chain of decorators from request options, in the declaration order of {@link TransformType}.
  */
 public class TransformChainBuilder {
+    /** Logger of this builder. */
+    private static final Logger logger = LoggerFactory.getLogger(TransformChainBuilder.class);
     /** Decorator factory for each supported transform. */
     private final Map<TransformType, TransformFactory> registry;
 
@@ -44,6 +48,7 @@ public class TransformChainBuilder {
         }
         for (Map.Entry<TransformType, TransformFactory> entry : registry.entrySet()) {
             if (options.isEnabled(entry.getKey())) {
+                logger.debug("Adding transform: {}", entry.getKey().getName());
                 chain = entry.getValue().create(chain, options);
             }
         }

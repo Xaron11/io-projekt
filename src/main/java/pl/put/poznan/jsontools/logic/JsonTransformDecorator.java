@@ -1,11 +1,15 @@
 package pl.put.poznan.jsontools.logic;
 
 import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Base decorator: runs the wrapped transform first, then {@link #decorate(JsonDocument)}.
  */
 public abstract class JsonTransformDecorator implements JsonTransform {
+    /** Logger shared by all decorators. */
+    private static final Logger logger = LoggerFactory.getLogger(JsonTransformDecorator.class);
     /** Wrapped transform, applied before this decorator. */
     private final JsonTransform inner;
 
@@ -27,6 +31,7 @@ public abstract class JsonTransformDecorator implements JsonTransform {
     @Override
     public final JsonDocument apply(JsonDocument document) {
         JsonDocument transformed = inner.apply(document);
+        logger.debug("Applying {}", getClass().getSimpleName());
         return decorate(transformed);
     }
 

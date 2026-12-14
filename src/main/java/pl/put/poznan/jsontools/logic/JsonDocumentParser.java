@@ -4,12 +4,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
 
 /**
  * Parses request bodies into {@link JsonDocument}s; the counterpart of {@link JsonDocumentSerializer}.
  */
 public class JsonDocumentParser {
+    /** Logger of this parser. */
+    private static final Logger logger = LoggerFactory.getLogger(JsonDocumentParser.class);
     /** Jackson mapper that rejects content after the first JSON document. */
     private static final ObjectMapper objectMapper =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
@@ -40,10 +44,12 @@ public class JsonDocumentParser {
      * @throws InvalidJsonException if the text contains no JSON document (e.g. whitespace only)
      */
     public JsonNode parseNode(String json) throws JsonProcessingException {
+        logger.debug("Parsing request body ({} characters)", json.length());
         final JsonNode node = objectMapper.readTree(json);
         if (node.isMissingNode()) {
             throw new InvalidJsonException("Request body is empty");
         }
+        logger.debug("Parsed JSON: {}", node);
         return node;
     }
 }
