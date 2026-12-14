@@ -1,8 +1,10 @@
 # Projekt IO: JSON Tools
 
+[![CI](https://github.com/Xaron11/io-projekt/actions/workflows/ci.yml/badge.svg)](https://github.com/Xaron11/io-projekt/actions/workflows/ci.yml)
+
 ## Opis
 
-Aplikacja dla programistów, którzy potrzebują przeformatować lub filtrować struktury danych zapisane w formacie JSON a także porównać ze soba struktury. JSON tools pozwala zarówno na zminifikowanie niezminifikowanej reprezentacji JSON, a także na operację odwrotną (z dodaniem wszelkich odstępów i nowych linii). Aplikacja będzie dostępna poprzez GUI, a także jako zdalne API, dzieki czemu można ją zintegrować z istniejącymi narzędziami.
+Aplikacja dla programistów, którzy potrzebują przeformatować lub filtrować struktury danych zapisane w formacie JSON a także porównać ze sobą struktury. JSON tools pozwala zarówno na zminifikowanie niezminifikowanej reprezentacji JSON, a także na operację odwrotną (z dodaniem wszelkich odstępów i nowych linii). Aplikacja będzie dostępna poprzez GUI, a także jako zdalne API, dzięki czemu można ją zintegrować z istniejącymi narzędziami.
 
 ## Zakres projektu
 
@@ -65,7 +67,7 @@ lub
 
 ```sh
 mvn package
-java -jar target/json-tools-0.1.0-SNAPSHOT.jar
+java -jar target/json-tools-<wersja>.jar
 ```
 
 Aplikacja startuje na porcie 8080 (inny port: `--server.port=18080`).
@@ -75,14 +77,10 @@ Aplikacja startuje na porcie 8080 (inny port: `--server.port=18080`).
 Aplikacja loguje przez [SLF4J](http://www.slf4j.org/) (Logback):
 
 - **INFO** – kontrolery REST: przyjęte żądanie i podsumowanie wyniku.
+- **WARN** – odrzucone żądanie (`400`) z przyczyną błędu.
 - **DEBUG** – warstwa logiki: treść żądania, kolejne kroki transformacji, serializacja i porównanie tekstów.
 
-Poziomy ustawia `src/main/resources/application.properties`:
-
-```properties
-logging.level.root= WARN
-logging.level.pl.put.poznan.jsontools= DEBUG
-```
+Poziomy ustawia `src/main/resources/application.properties`.
 
 Same logi INFO:
 
@@ -117,6 +115,8 @@ Dokumentacja generuje się automatycznie przy każdym budowaniu (`mvn package`, 
 - `target/json-tools-<wersja>-javadoc.jar` - spakowana dokumentacja
 
 Błędne komentarze Javadoc przerywają build.
+
+Po każdej zmianie na `main` workflow `Pages` publikuje dokumentację na https://xaron11.github.io/io-projekt/ (raport pokrycia: https://xaron11.github.io/io-projekt/coverage/).
 
 ### Hooki gita (pre-commit)
 
@@ -156,7 +156,7 @@ git tag -a v0.1.0 -m "Release 0.1.0" "$(git log -1 --format=%H --grep='^chore: r
 git push origin v0.1.0
 ```
 
-Workflow `Release` tworzy GitHub Release z `.jar` i dokumentacją.
+Workflow `Release` tworzy [GitHub Release](https://github.com/Xaron11/io-projekt/releases) z `.jar` i dokumentacją.
 
 ### Przykładowe zapytania
 
@@ -171,22 +171,7 @@ curl -X POST 'localhost:8080/api/json' \
 # {"a":1,"b":[1,2]}
 ```
 
-```sh
-curl -X POST 'localhost:8080/api/json?format=pretty' \
-     -H 'Content-Type: application/json' \
-     -d '{"a": 1, "b": [1, 2]}'
-# {
-#   "a" : 1,
-#   "b" : [ 1, 2 ]
-# }
-```
-
-HTTPie:
-
-```sh
-http POST localhost:8080/api/json a:=1 b:='[1, 2]'
-http POST localhost:8080/api/json < data.json
-```
+HTTPie: `http POST localhost:8080/api/json < data.json`
 
 Dostępne transformacje:
 
@@ -195,7 +180,7 @@ Dostępne transformacje:
 - `format=minify` – zwarty format
 - `format=pretty` – format z wcięciami
 
-`keep` i `remove` nie mogą być użyte razem. Minify i pretty wykluczają się same przez to, że `format` przyjmuje jedną wartość.
+`keep` i `remove` nie mogą być użyte razem. Nazwy własności i wartości `format` rozróżniają wielkość liter (`keep=Name` nie zostawi własności `name`). Transformacje nie zmieniają kształtu danych: obiekt bez pozostałych własności zostaje jako `{}`.
 
 #### Pozostawienie wybranych własności (`keep`)
 
@@ -208,14 +193,12 @@ curl -X POST 'localhost:8080/api/json?keep=users,name' \
 # {"users":[{"name":"a"},{"name":"b"}]}
 ```
 
-- Wielkość liter ma znaczenie: `keep=Name` nie zostawi własności `name`.
 - Obiekt nadrzędny też musi być na liście, żeby filtr zszedł do jego środka. Samo `keep=name` dla `{"user": {"name": "a"}}` zwróci `{}`, a `keep=user,name` zwróci `{"user":{"name":"a"}}`.
 - Filtr działa też wewnątrz zostawionych obiektów: `keep=user` dla `{"user": {"name": "a"}}` zwróci `{"user":{}}`.
-- Kształt danych się nie zmienia: obiekt bez pasujących własności zostaje jako `{}`.
 
 #### Usunięcie wybranych własności (`remove`)
 
-Nazwy własności podaje się tak samo jak w `keep`: po przecinku (`remove=id,age`) albo w kilku parametrach (`remove=id&remove=age`). Sam parametr włącza filtr. Własności są usuwane na każdym poziomie zagnieżdżenia, także z obiektów wewnątrz tablic; pozostałe zostają bez zmian:
+Nazwy własności podaje się tak samo jak w `keep`. Sam parametr włącza filtr. Własności są usuwane na każdym poziomie zagnieżdżenia, także z obiektów wewnątrz tablic; pozostałe zostają bez zmian:
 
 ```sh
 curl -X POST 'localhost:8080/api/json?remove=age' \
@@ -224,25 +207,24 @@ curl -X POST 'localhost:8080/api/json?remove=age' \
 # {"users":[{"name":"a"},{"name":"b"}]}
 ```
 
-- Wielkość liter ma znaczenie: `remove=Name` nie usunie własności `name`.
 - Usunięta własność znika razem z całą zawartością: `remove=user` dla `{"user": {"name": "a"}, "id": 1}` zwróci `{"id":1}`.
-- Kształt danych się nie zmienia: obiekt, z którego usunięto wszystkie własności, zostaje jako `{}`.
 
 #### Format wyjścia (`format`)
 
 Domyślnie odpowiedź jest zwarta, bez białych znaków. Parametr `format` wybiera format jawnie i przyjmuje jedną wartość – `minify` albo `pretty`:
 
 ```sh
-curl -X POST 'localhost:8080/api/json?format=minify' \
+curl -X POST 'localhost:8080/api/json?format=pretty' \
      -H 'Content-Type: application/json' \
      -d '{"a": 1, "b": [1, 2]}'
-# {"a":1,"b":[1,2]}
+# {
+#   "a" : 1,
+#   "b" : [ 1, 2 ]
+# }
 ```
 
-- Wielkość liter ma znaczenie: `format=Minify` zwróci błąd.
 - Można łączyć z filtrami: `?keep=id&format=pretty` najpierw filtruje, potem ustawia format wyjścia.
-- Kształt danych się nie zmienia: zmieniają się tylko białe znaki między tokenami, te wewnątrz wartości zostają.
-- `minify` i `pretty` wykluczają się same: `format` przyjmuje jedną wartość, więc nie da się poprosić o oba naraz.
+- Zmieniają się tylko białe znaki między tokenami, te wewnątrz wartości zostają.
 
 #### Porównanie tekstów (`/api/diff`)
 
