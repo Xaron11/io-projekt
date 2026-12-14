@@ -54,12 +54,16 @@ public class JsonToolsController {
             @RequestParam(value = "format", required = false) String format)
             throws JsonProcessingException {
 
-        JsonDocument document = parser.parse(json);
-        logger.debug("{}", document.getNode());
+        logger.info("Transform request: keep={}, remove={}, format={}", keep, remove, format);
 
+        JsonDocument document = parser.parse(json);
         TransformOptions options =
                 TransformOptions.none().withKeep(keep).withRemove(remove).withFormat(format);
 
-        return serializer.serialize(chainBuilder.build(options).apply(document));
+        final String result = serializer.serialize(chainBuilder.build(options).apply(document));
+        logger.info(
+                "Transform completed, {} transform(s) applied",
+                options.getTransforms().size());
+        return result;
     }
 }
