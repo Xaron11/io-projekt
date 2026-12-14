@@ -2,11 +2,16 @@ package pl.put.poznan.jsontools.logic;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Serializes a {@link JsonDocument} according to its {@link OutputFormat}.
  */
 public class JsonDocumentSerializer {
+
+    /** Logger of this serializer. */
+    private static final Logger logger = LoggerFactory.getLogger(JsonDocumentSerializer.class);
 
     /** Jackson mapper writing the JSON tree to text. */
     private static final ObjectMapper objectMapper = new ObjectMapper();
@@ -25,6 +30,7 @@ public class JsonDocumentSerializer {
      */
     public String serialize(JsonDocument document) {
         final OutputFormat format = document.getFormat();
+        logger.debug("Serializing document as {}", format);
 
         try {
             switch (format) {
