@@ -27,6 +27,7 @@
               pkgs.httpie
               pkgs.curl
               pkgs.jq
+              pkgs.plantuml
               pkgs.jdt-language-server
               pkgs.pre-commit
               pkgs.commitizen
