@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static pl.put.poznan.jsontools.JsonFixtures.json;
 import static pl.put.poznan.jsontools.JsonFixtures.jsonString;
 
+import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.junit.jupiter.api.Test;
+import pl.put.poznan.jsontools.LogCapture;
 import pl.put.poznan.jsontools.logic.exception.InvalidJsonException;
 
 public class JsonDocumentParserTest {
@@ -52,5 +54,15 @@ public class JsonDocumentParserTest {
     @Test
     void rejectsTrailingTokens() {
         assertThatThrownBy(() -> parser.parse("{} {}")).isInstanceOf(JsonProcessingException.class);
+    }
+
+    @Test
+    void logsInputAtDebug() throws JsonProcessingException {
+        try (LogCapture logs = LogCapture.of(JsonDocumentParser.class)) {
+            parser.parse(jsonString("{'a':1}"));
+
+            assertThat(logs.messages(Level.DEBUG))
+                    .containsExactly("Parsing request body (7 characters)", "Parsed JSON: {\"a\":1}");
+        }
     }
 }

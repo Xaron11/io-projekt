@@ -1,5 +1,6 @@
 package pl.put.poznan.jsontools.rest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static pl.put.poznan.jsontools.JsonFixtures.fixtureText;
 import static pl.put.poznan.jsontools.JsonFixtures.jsonString;
 
+import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -17,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import pl.put.poznan.jsontools.LogCapture;
 import pl.put.poznan.jsontools.app.JsonToolsApplication;
 
 @SpringBootTest(classes = JsonToolsApplication.class)
@@ -86,5 +89,15 @@ class TextDiffControllerTest {
         postBody("   ")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Request body is empty"));
+    }
+
+    @Test
+    void logsRequestAndResultAtInfo() throws Exception {
+        try (LogCapture logs = LogCapture.of(TextDiffController.class)) {
+            postDiff("a\nb", "a\nc").andExpect(status().isOk());
+
+            assertThat(logs.messages(Level.INFO))
+                    .containsExactly("Diff request received", "Diff completed, 1 differing line(s)");
+        }
     }
 }

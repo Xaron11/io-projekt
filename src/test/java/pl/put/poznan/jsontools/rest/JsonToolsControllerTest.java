@@ -1,5 +1,6 @@
 package pl.put.poznan.jsontools.rest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static pl.put.poznan.jsontools.JsonFixtures.jsonString;
 
+import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -15,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import pl.put.poznan.jsontools.LogCapture;
 import pl.put.poznan.jsontools.app.JsonToolsApplication;
 
 @SpringBootTest(classes = JsonToolsApplication.class)
@@ -213,5 +216,17 @@ class JsonToolsControllerTest {
         postJson("/api/json?format=", "{'a': 1}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Parameter format must be one of: minify, pretty"));
+    }
+
+    @Test
+    void logsRequestParametersAndResultAtInfo() throws Exception {
+        try (LogCapture logs = LogCapture.of(JsonToolsController.class)) {
+            postJson("/api/json?keep=id", "{'id':1,'name':'x'}").andExpect(status().isOk());
+
+            assertThat(logs.messages(Level.INFO))
+                    .containsExactly(
+                            "Transform request: keep=[id], remove=null, format=null",
+                            "Transform completed, 1 transform(s) applied");
+        }
     }
 }
