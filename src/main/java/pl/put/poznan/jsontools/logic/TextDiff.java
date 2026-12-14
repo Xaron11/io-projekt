@@ -4,12 +4,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
 
 /**
  * Compares two texts (e.g. JSON documents) line by line.
  */
 public final class TextDiff {
+
+    /** Logger of this utility. */
+    private static final Logger logger = LoggerFactory.getLogger(TextDiff.class);
 
     /** Utility class, not instantiated. */
     private TextDiff() {}
@@ -29,6 +34,7 @@ public final class TextDiff {
 
         final List<String> leftLines = lines(left);
         final List<String> rightLines = lines(right);
+        logger.debug("Comparing {} and {} lines", leftLines.size(), rightLines.size());
         final List<Integer> result = new ArrayList<>();
         for (int i = 0; i < Math.max(leftLines.size(), rightLines.size()); i++) {
             if (i >= leftLines.size()
